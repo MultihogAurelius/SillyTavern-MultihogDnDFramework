@@ -134,7 +134,7 @@ Rules:
     }
     settings.customTheme = vars;
     settings.trackerTheme = 'rt-theme-custom';
-    saveSettings();
+    saveSettings(true);
     applyCustomTheme(vars);
 
     applyTrackerThemeToDom('rt-theme-custom');
@@ -181,7 +181,7 @@ export function refreshSavedThemesList() {
         nameSpan.addEventListener('click', () => {
             settings.customTheme = JSON.parse(JSON.stringify(vars));
             settings.trackerTheme = 'rt-theme-custom';
-            saveSettings();
+            saveSettings(true);
             applyCustomTheme(settings.customTheme);
 
             // Update UI

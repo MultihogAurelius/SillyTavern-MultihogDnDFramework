@@ -8298,6 +8298,34 @@ function organizeConnectionSettingsUI() {
         if (event_types.APP_READY) eventSource.once(event_types.APP_READY, markCoreSettingsReady);
         _attemptStartupPersistenceRelease();
 
+        // Safety net: on a refresh ST can finish restoring the open chat before this
+        // extension binds CHAT_CHANGED (extension scripts load after core startup), so
+        // markStartupChatProjectionReady() never runs. The gate then stays shut for the
+        // whole session and every save is silently deferred: settings apply live, then
+        // revert on the next reload (e.g. the visual theme snapping back to the old one).
+        // Release it as soon as a chat is actually open.
+        let projectionSafetyNetTicks = 0;
+        const projectionSafetyNet = setInterval(() => {
+            projectionSafetyNetTicks += 1;
+            if (_startupChatProjectionReady) { clearInterval(projectionSafetyNet); return; }
+            const openChatId = runtimeState.currentChatId || ctx.chatId || ctx.getCurrentChatId?.() || null;
+            if (openChatId) {
+                clearInterval(projectionSafetyNet);
+                console.warn('[RPG Tracker] Chat predates extension init; releasing settings persistence.', openChatId);
+                markStartupChatProjectionReady(openChatId);
+                return;
+            }
+            // No chat at all: there is no partition to project, so the gate can open
+            // once core settings are ready. Without this, a page opened on an empty
+            // chat drops every save for the rest of the session.
+            if (projectionSafetyNetTicks >= 6 && _startupCoreSettingsReady) {
+                clearInterval(projectionSafetyNet);
+                console.warn('[RPG Tracker] No chat projected after boot; releasing settings persistence.');
+                void openSettingsPersistenceGate();
+            }
+        }, 500);
+        setTimeout(() => clearInterval(projectionSafetyNet), 20000);
+
         // ─── Navigation snapshot safety net ───
         // Never write SillyTavern's whole settings blob from lifecycle events. A hidden or
         // older tab may hold a stale snapshot, and visibilitychange/pagehide/beforeunload
@@ -9209,7 +9237,10 @@ function organizeConnectionSettingsUI() {
         themeSelect.on('change', function () {
             const newTheme = String($(this).val());
             settings.trackerTheme = newTheme;
-            saveSettings();
+            // Force an immediate write: the debounced path only queues ST's own
+            // saveSettingsDebounced(), so picking a theme and hitting reload right
+            // away silently lost the change and the panel came back on the old theme.
+            saveSettings(true);
             showHideWizard(newTheme);
             applyTrackerThemeToDom(newTheme);
         });
