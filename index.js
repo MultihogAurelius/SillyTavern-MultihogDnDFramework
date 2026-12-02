@@ -8165,7 +8165,8 @@ function organizeConnectionSettingsUI() {
         // ─── Chat Link ───
         // Bootstrap: restore state for whichever chat is already open (before CHAT_CHANGED can fire).
         sanitizeRouterState(settings);
-        const bootChatId = ctx.chatId || ctx.getCurrentChatId?.() || null;
+        const bootContext = SillyTavern.getContext();
+        const bootChatId = bootContext.chatId || bootContext.getCurrentChatId?.() || null;
         if (bootChatId && settings.chatLinkEnabled && settings.chatStates?.[bootChatId]?.historyStorage
             && !await hydrateChatHistories(settings, bootChatId)) {
             throw new Error(`Could not load file-backed memo/map history for ${bootChatId}; persistence remains closed`);
@@ -8194,7 +8195,6 @@ function organizeConnectionSettingsUI() {
         if (healedFromBackup) {
             toastr['info']('Restored the browser-local tracker configuration you selected.', 'RPG Tracker', { timeOut: 6000 });
         }
-        eventSource.on(event_types.CHAT_CHANGED, onChatChanged);
         const onDeletedChat = async (deletedChatId) => {
             try {
                 const result = await cleanDeletedChatRecords(String(deletedChatId || ''));
@@ -8244,12 +8244,21 @@ function organizeConnectionSettingsUI() {
             applyDeletedCustomTagTombstones();
         }
         if (bootChatId) markStartupChatProjectionReady(bootChatId);
+        eventSource.on(event_types.CHAT_CHANGED, onChatChanged);
+        // Restoration can switch chats during the awaits above, before the listener
+        // is installed. Hydrate and project that chat through the normal switch path.
+        const currentContext = SillyTavern.getContext();
+        const restoredChatId = currentContext.chatId || currentContext.getCurrentChatId?.();
+        if (restoredChatId && restoredChatId !== bootChatId) {
+            await onChatChanged(restoredChatId);
+        }
+        const projectedChatId = runtimeState.currentChatId;
         // Compare the just-loaded (disk) memo against this browser's last-seen live copy
         // BEFORE any boot-time save can mirror the (possibly stale) disk memo over the
         // recovery evidence. Runs regardless of chatLinkEnabled — the top-level currentMemo
         // can go stale from a lost disk write either way.
-        if (LEGACY_LOCAL_RECOVERY_ENABLED && bootChatId) {
-            await ensureLocalMemoRecovery(bootChatId);
+        if (LEGACY_LOCAL_RECOVERY_ENABLED && projectedChatId) {
+            await ensureLocalMemoRecovery(projectedChatId);
         } else if (LEGACY_LOCAL_RECOVERY_ENABLED) {
             console.warn('[RPG Tracker] Memo recovery deferred: no boot chatId');
             setTimeout(() => {
@@ -8260,7 +8269,7 @@ function organizeConnectionSettingsUI() {
             }, 20000);
         }
         // Baseline WAL after boot so the next cancelled save still has a sync snapshot.
-        writeModuleSchemaBackup(bootChatId);
+        writeModuleSchemaBackup(projectedChatId);
         // If we healed from WAL/tombstones, push the repaired schema to disk so settings.js catches up.
         if (strippedTombstones || healedFromBackup || strippedGlobalUi || migratedPortraitScope || isRealtimeVisualizationDisabled()) {
             void saveSettings(true);
@@ -8297,34 +8306,6 @@ function organizeConnectionSettingsUI() {
         // APP_READY auto-fires for extensions activated after normal startup.
         if (event_types.APP_READY) eventSource.once(event_types.APP_READY, markCoreSettingsReady);
         _attemptStartupPersistenceRelease();
-
-        // Safety net: on a refresh ST can finish restoring the open chat before this
-        // extension binds CHAT_CHANGED (extension scripts load after core startup), so
-        // markStartupChatProjectionReady() never runs. The gate then stays shut for the
-        // whole session and every save is silently deferred: settings apply live, then
-        // revert on the next reload (e.g. the visual theme snapping back to the old one).
-        // Release it as soon as a chat is actually open.
-        let projectionSafetyNetTicks = 0;
-        const projectionSafetyNet = setInterval(() => {
-            projectionSafetyNetTicks += 1;
-            if (_startupChatProjectionReady) { clearInterval(projectionSafetyNet); return; }
-            const openChatId = runtimeState.currentChatId || ctx.chatId || ctx.getCurrentChatId?.() || null;
-            if (openChatId) {
-                clearInterval(projectionSafetyNet);
-                console.warn('[RPG Tracker] Chat predates extension init; releasing settings persistence.', openChatId);
-                markStartupChatProjectionReady(openChatId);
-                return;
-            }
-            // No chat at all: there is no partition to project, so the gate can open
-            // once core settings are ready. Without this, a page opened on an empty
-            // chat drops every save for the rest of the session.
-            if (projectionSafetyNetTicks >= 6 && _startupCoreSettingsReady) {
-                clearInterval(projectionSafetyNet);
-                console.warn('[RPG Tracker] No chat projected after boot; releasing settings persistence.');
-                void openSettingsPersistenceGate();
-            }
-        }, 500);
-        setTimeout(() => clearInterval(projectionSafetyNet), 20000);
 
         // ─── Navigation snapshot safety net ───
         // Never write SillyTavern's whole settings blob from lifecycle events. A hidden or
@@ -8368,16 +8349,17 @@ function organizeConnectionSettingsUI() {
         });
         // Always run activation when Lorebook Agent is live — regardless of chatLinkEnabled —
         // so the correct lorebook stack is live from the very first message.
-        if (isLorebookAgentRuntimeActive(settings) && bootChatId) {
-            _sessionBootstrapChatId = bootChatId;
-            const bootBooks = settings.chatStates?.[bootChatId]?.campaignBooks;
+        const bootstrapChatId = runtimeState.currentChatId;
+        if (isLorebookAgentRuntimeActive(settings) && bootstrapChatId) {
+            _sessionBootstrapChatId = bootstrapChatId;
+            const bootBooks = settings.chatStates?.[bootstrapChatId]?.campaignBooks;
             if (bootBooks?.length && typeof ctx.executeSlashCommandsWithOptions === 'function') {
                 // Fast path: exact book list known — skip the slow registry scan.
                 (async () => {
                     for (const name of bootBooks) {
                         await ctx.executeSlashCommandsWithOptions(`/world state=on silent=true "${name}"`).catch(() => { });
                     }
-                    const bootPrefix = getEffectiveRouterCampaignPrefix(bootChatId);
+                    const bootPrefix = getEffectiveRouterCampaignPrefix(bootstrapChatId);
                     const worldBookName = bootPrefix ? `${bootPrefix}_World` : 'World';
                     if (settings.worldProgressionEnabled) {
                         await ctx.executeSlashCommandsWithOptions(`/world state=on silent=true "${worldBookName}"`).catch(() => { });
@@ -8387,7 +8369,7 @@ function organizeConnectionSettingsUI() {
                 })();
             } else {
                 // Fallback for first-time chats where no saved book list exists yet.
-                _bootstrapSyncPromise = syncCampaignPrefixAndWorldsForChat(bootChatId, 'BOOTSTRAP')
+                _bootstrapSyncPromise = syncCampaignPrefixAndWorldsForChat(bootstrapChatId, 'BOOTSTRAP')
                     .finally(() => { _bootstrapSyncPromise = null; });
             }
         }
@@ -9217,6 +9199,7 @@ function organizeConnectionSettingsUI() {
             if (wizardBlock) wizardBlock.style.display = theme === 'rt-theme-custom' ? 'block' : 'none';
         };
         showHideWizard(settings.trackerTheme || 'rt-theme-native');
+        applyTrackerThemeToDom(settings.trackerTheme);
 
         // Theme Wizard buttons
         document.getElementById('rpg_tracker_theme_generate')?.addEventListener('click', () => {

@@ -104,7 +104,7 @@ describe('master framework power button', () => {
         expect(indexSource).toContain('runtimeState.updateAgentPanelDisabledRef()');
         expect(panelBuilderSource).toContain('const agentLive = isLorebookAgentRuntimeActive(s)');
         expect(panelBuilderSource).toContain('sidebarCheck.checked = !!s.routerEnabled');
-        expect(indexSource).toContain('isLorebookAgentRuntimeActive(settings) && bootChatId');
+        expect(indexSource).toContain('isLorebookAgentRuntimeActive(settings) && bootstrapChatId');
         expect(indexSource).toContain('if (!isLorebookAgentRuntimeActive(s2))');
         expect(indexSource).toContain('if (!isLorebookAgentRuntimeActive(s) || (!s.activeRouterKeys?.length && !s.activeWorldKeys?.length))');
     });

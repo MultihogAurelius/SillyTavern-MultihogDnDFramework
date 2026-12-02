@@ -34,6 +34,16 @@ describe('startup settings persistence gate', () => {
         expect(releaseGuard).toBeLessThan(gateOpen);
     });
 
+    it('reconciles a missed chat switch through hydration and projection before releasing saves', () => {
+        const listener = indexSource.indexOf('eventSource.on(event_types.CHAT_CHANGED, onChatChanged)');
+        const reconcile = indexSource.indexOf('await onChatChanged(restoredChatId)', listener);
+        const release = indexSource.indexOf('void openSettingsPersistenceGate()', reconcile);
+        expect(listener).toBeGreaterThan(-1);
+        expect(reconcile).toBeGreaterThan(listener);
+        expect(release).toBeGreaterThan(reconcile);
+        expect(indexSource.match(/void openSettingsPersistenceGate\(\)/g)).toHaveLength(1);
+    });
+
     it('defers the prompt-default startup action until after the gate opens', () => {
         const assignment = indexSource.indexOf('_runPromptDefaultsStartupAction = _runPromptDefaultsDialog');
         const gateOpen = indexSource.indexOf('void openSettingsPersistenceGate()');

@@ -599,8 +599,10 @@ body.rt-theme-light-active .rpg-tracker-settings pre {
 
 /* 弹层（主题向导预览、自定义字段编辑器）默认是深色卡片 */
 body.rt-theme-light-active .rt-light-popup {
-    background: var(--nl-bg-base, #ffffff) !important;
-    color: var(--nl-text, #0f1115) !important;
+    --rt-popup-bg: var(--nl-bg-base, #ffffff);
+    --rt-popup-text: var(--nl-text, #0f1115);
+    --rt-accent: var(--nl-accent, #4176e6);
+    --rt-accent-bg: var(--nl-bg-accent-soft, #e4edfd);
     border: 1px solid var(--nl-stroke-4, rgba(0, 0, 0, 0.16)) !important;
     box-shadow: var(--nl-shadow-overlay, 0 12px 32px rgba(0, 0, 0, 0.08)) !important;
 }
@@ -643,4 +645,13 @@ body.rt-theme-light-active .rt-light-popup {
 /* 抽屉标题的投影在亮色下过重，压一档 */
 :is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .inline-drawer-header {
     box-shadow: 0 1px 3px rgba(15, 17, 21, 0.06) !important;
+}
+
+body.rt-theme-light-active .rt-light-popup button,
+body.rt-theme-light-active .rt-light-popup select {
+    color: var(--rt-popup-text) !important;
+}
+
+body.rt-theme-light-active .rt-light-popup select {
+    background: var(--rt-popup-bg) !important;
 }
