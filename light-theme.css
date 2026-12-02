@@ -1,0 +1,657 @@
+/* ==========================================================================
+ * Multihog D&D Framework — 浅色主题层（Light theme layer）
+ *
+ * 用法：设置面板 → Visual Theme → “Light”。
+ * 该层只在 :is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) 作用域内生效，不影响其它主题。
+ *
+ * 设计原则
+ *   1. 先翻转 --rt-* 令牌（组件里 430 处 var(--rt-*) 会自动跟随）；
+ *   2. 再给写死颜色的组件打补丁（原样式是深色系，写死了 rgba(255,255,255,.x)
+ *      的边框/文字和 rgba(0,0,0,.x) 的底）；
+ *   3. 优先复用 NormalLight 主题的 --nl-* 令牌，主题没装时回退到中性亮色，
+ *      这样在任意亮色酒馆主题下都不会糊。
+ *   4. 不引入 !important 以外的布局改动，不动 DOM、不动 JS。
+ * ========================================================================== */
+
+/* --------------------------------------------------------------------------
+ * 1. 令牌
+ * ------------------------------------------------------------------------ */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) {
+    color-scheme: light;
+
+    --rt-bg: var(--nl-bg-base, #ffffff);
+    --rt-blur: none;
+    --rt-border: 0.5px solid var(--nl-stroke-3, rgba(0, 0, 0, 0.12));
+    --rt-text: var(--nl-text, #0f1115);
+    --rt-text-muted: var(--nl-text-tertiary, #81858c);
+    --rt-font: var(--mainFontFamily, system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif);
+    --rt-font-mono: var(--monoFontFamily, "SF Mono", Consolas, "PingFang SC", monospace);
+    --rt-accent: var(--nl-accent, #4176e6);
+    --rt-accent-dim: rgba(65, 118, 230, 0.35);
+    --rt-accent-bg: var(--nl-bg-accent-soft, #e4edfd);
+    --rt-card-border: 0.5px solid var(--nl-stroke-2, rgba(0, 0, 0, 0.10));
+    --rt-shadow: var(--nl-shadow-panel, 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 3px 8px rgba(0, 0, 0, 0.03), 0 0 16px rgba(0, 0, 0, 0.02));
+    --rt-header-bg: var(--nl-bg-subtle, #f9fafb);
+    --rt-card-bg: var(--nl-bg-base, #ffffff);
+    --rt-card-header: var(--nl-bg-subtle, #f9fafb);
+    --rt-base-size: 13px;
+
+
+    /* 本层内部复用的中间色，方便统一调 */
+    --rt-light-line: rgba(15, 17, 21, 0.08);
+    --rt-light-line-strong: rgba(15, 17, 21, 0.14);
+    --rt-light-fill: rgba(15, 17, 21, 0.04);
+    --rt-light-fill-hover: rgba(15, 17, 21, 0.07);
+    --rt-light-inset: inset 0 1px 2px rgba(15, 17, 21, 0.06);
+}
+
+/* --------------------------------------------------------------------------
+ * 2. 外壳：面板 / 标题栏 / 分隔
+ * ------------------------------------------------------------------------ */
+.rpg-tracker-panel.rt-theme-light {
+    background: var(--nl-bg-subtle, #f9fafb);
+    border: var(--rt-border);
+    box-shadow: var(--rt-shadow);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rpg-tracker-content {
+    background: transparent;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rpg-tracker-header {
+    border-bottom: 1px solid var(--rt-light-line);
+}
+
+/* 夜间星空整层是白色像素点，浅色底上只会变成噪点 */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-header-starfield {
+    display: none !important;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rpg-tracker-icon-btn {
+    color: var(--rt-text-muted);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rpg-tracker-icon-btn:hover {
+    color: var(--rt-text);
+    background: var(--rt-light-fill-hover);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rpg-tracker-stop-btn {
+    color: #d43b3b;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rpg-tracker-stop-btn:hover {
+    color: #b02525;
+}
+
+/* --------------------------------------------------------------------------
+ * 3. 视图切换（State Tracker / Lorebook Agent & Maps）
+ * ------------------------------------------------------------------------ */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-panel-mode-switch-wrap {
+    background: linear-gradient(180deg, var(--rt-card-bg) 70%, transparent);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-agent-view-mode-switch {
+    background: var(--rt-light-fill);
+    border: 1px solid var(--rt-light-line);
+    box-shadow: var(--rt-light-inset);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-agent-view-mode-btn {
+    color: rgba(15, 17, 21, 0.48);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-agent-view-mode-btn:hover:not(.rt-agent-view-mode-btn-active) {
+    color: rgba(15, 17, 21, 0.78);
+    background: var(--rt-light-fill-hover);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-agent-view-mode-btn-active {
+    color: var(--rt-accent);
+    background: var(--rt-bg);
+    box-shadow: 0 0 0 0.5px var(--rt-light-line-strong), 0 1px 2px rgba(15, 17, 21, 0.06);
+}
+
+/* --------------------------------------------------------------------------
+ * 4. 区块卡片
+ * ------------------------------------------------------------------------ */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-section-card {
+    background: var(--rt-card-bg);
+    border: var(--rt-card-border);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-section-header {
+    background: var(--rt-card-header);
+    border-bottom: 1px solid var(--rt-light-line);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-section-header-right {
+    color: var(--rt-text-muted);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-entity-row,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-spell-row {
+    border-bottom: 1px solid var(--rt-light-line);
+}
+
+/* --------------------------------------------------------------------------
+ * 5. 数据小件：血条 / 生命骰 / 标签 / 背包 / 法术
+ * ------------------------------------------------------------------------ */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-hp-bar-wrap,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-xp-bar-wrap,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-bar-wrap {
+    background: rgba(15, 17, 21, 0.10);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-hd-pip {
+    border-color: rgba(15, 17, 21, 0.22);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-hd-available {
+    background: #e0a90a;
+    border-color: #e0a90a;
+    box-shadow: 0 0 4px rgba(224, 169, 10, 0.35);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-unit-pill {
+    background: var(--rt-light-fill);
+    border: 1px solid var(--rt-light-line);
+    color: var(--rt-text);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-inventory-item[title]:hover {
+    background: var(--rt-light-fill-hover);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-inventory-item--equipped {
+    background: rgba(34, 197, 94, 0.08);
+    border-left: 2px solid #22a352;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-spell-name {
+    background: var(--rt-light-fill);
+    border: 1px solid var(--rt-light-line);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-char-to-persona-btn {
+    background: rgba(109, 78, 214, 0.10);
+    border: 1px solid rgba(109, 78, 214, 0.30);
+    color: #5b41b8;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-char-to-persona-btn:hover {
+    background: rgba(109, 78, 214, 0.16);
+}
+
+/* 头像占位框：原来是白色虚线 + 黑底 */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-entity-portrait-container {
+    border: 1px dashed var(--rt-light-line-strong);
+    background: var(--rt-light-fill);
+}
+
+/* --------------------------------------------------------------------------
+ * 6. 任务卡
+ * ------------------------------------------------------------------------ */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-quest-card {
+    background: var(--rt-light-fill);
+    border: 1px solid var(--rt-light-line);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-quest-inactive {
+    opacity: 0.5;
+}
+
+/* --------------------------------------------------------------------------
+ * 7. 底部经验条
+ * ------------------------------------------------------------------------ */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-bottom-xp-bar {
+    background: var(--nl-bg-subtle, #f9fafb);
+    border-top: 1px solid var(--rt-light-line);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-xp-label {
+    color: var(--rt-text);
+    text-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+ * 8. 表单控件
+ *    组件里有相当一部分 input/select 把底色和文字色写在行内 style 上，
+ *    所以这里必须用 !important 才能压过去。
+ * ------------------------------------------------------------------------ */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) input[type="text"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) input[type="number"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) input[type="search"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) textarea,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) select {
+    background-color: var(--rt-bg) !important;
+    color: var(--rt-text) !important;
+    border: 1px solid var(--rt-light-line-strong) !important;
+    box-shadow: none !important;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) input::placeholder,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) textarea::placeholder {
+    color: var(--nl-text-placeholder, #adb2b8) !important;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) input[type="checkbox"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) input[type="radio"] {
+    accent-color: var(--rt-accent);
+}
+
+/* 行内写死的黑色半透明底（下拉、抽屉、代码块等）统一翻成浅色 */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="rgba(0, 0, 0, 0.3"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="rgba(0,0,0,0.3"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="rgba(0, 0, 0, 0.35"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="rgba(0,0,0,0.35"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="rgba(0, 0, 0, 0.4"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="rgba(0,0,0,0.4"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="rgba(0, 0, 0, 0.5"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="rgba(0,0,0,0.5"] {
+    background-color: var(--rt-light-fill) !important;
+}
+
+/* 行内写死的白色半透明描边 → 深色发丝线 */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="rgba(255, 255, 255, 0.06"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="rgba(255, 255, 255, 0.07"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="rgba(255, 255, 255, 0.08"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="rgba(255, 255, 255, 0.1"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="rgba(255, 255, 255, 0.12"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="rgba(255, 255, 255, 0.15"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="rgba(255, 255, 255, 0.18"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="rgba(255, 255, 255, 0.2"] {
+    border-color: var(--rt-light-line) !important;
+}
+
+/* --------------------------------------------------------------------------
+ * 9. 菜单 / 下拉 / 浮层
+ * ------------------------------------------------------------------------ */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-update-menu,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-research-dropdown,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-cleanup-dropdown {
+    background: var(--rt-bg);
+    border: var(--rt-border);
+    box-shadow: var(--nl-shadow-overlay, 0 0 1px rgba(0, 0, 0, 0.2), 0 12px 32px rgba(0, 0, 0, 0.08));
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-menu-item:hover {
+    background: var(--rt-accent-bg);
+}
+
+/* --------------------------------------------------------------------------
+ * 10. 文本与提示（原样式默认浅色字）
+ * ------------------------------------------------------------------------ */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-empty,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-hint,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-help-text {
+    color: var(--rt-text-muted);
+}
+
+/* 使用 <small> 的说明行在原主题里是 rgba(255,255,255,.x) */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) small {
+    color: var(--rt-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+ * 11. 底栏 / 快照导航 / 改动日志 / 指令输入条
+ * ------------------------------------------------------------------------ */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rpg-tracker-footer {
+    background: var(--nl-bg-subtle, #f9fafb);
+    border-top: 1px solid var(--rt-light-line);
+    color: var(--rt-text-muted);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-footer-starfield {
+    display: none !important;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rpg-tracker-nav-btn {
+    border-color: var(--rt-light-line-strong);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rpg-tracker-nav-label.clickable {
+    background: var(--rt-light-fill);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rpg-tracker-delta-panel {
+    background: var(--rt-bg);
+    border: var(--rt-border);
+    box-shadow: var(--nl-shadow-overlay, 0 12px 32px rgba(0, 0, 0, 0.08));
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rpg-tracker-delta-toolbar {
+    border-bottom: 1px solid var(--rt-light-line);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .delta-empty {
+    color: var(--rt-text-muted);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rpg-tracker-prompt-bar {
+    background: var(--nl-bg-subtle, #f9fafb);
+    border-top: 1px solid var(--rt-light-line);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rpg-tracker-memo-area,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rpg-tracker-memo-area[readonly] {
+    background: var(--rt-bg);
+    color: var(--rt-text);
+}
+
+/* --------------------------------------------------------------------------
+ * 12. 新手引导 / Quickstart
+ * ------------------------------------------------------------------------ */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-quickstart {
+    background: var(--nl-bg-subtle, #f9fafb);
+    border: var(--rt-card-border);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-quickstart-name,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-quickstart-instructions {
+    background: var(--rt-bg);
+    border-color: var(--rt-light-line-strong);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-chat-detach-btn,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-chat-tutorial-mode-toggle,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-chat-tutorial-info-btn,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-tutorial-lookback {
+    background: var(--rt-light-fill);
+    border-color: var(--rt-light-line-strong);
+    color: var(--rt-text-muted);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-tutorial-msg-bot {
+    background: var(--nl-bg-subtle, #f9fafb);
+    border: 1px solid var(--rt-light-line);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-tutorial-msg-body code,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-tutorial-msg-body pre {
+    background: rgba(15, 17, 21, 0.05);
+    color: var(--rt-text);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-tutorial-input {
+    background: var(--rt-bg);
+    border-color: var(--rt-light-line-strong);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-api-setup-gate {
+    background: var(--rt-bg);
+    border: var(--rt-border);
+}
+
+/* --------------------------------------------------------------------------
+ * 13. Lorebook Agent / 终端 / 设置抽屉
+ * ------------------------------------------------------------------------ */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-agent-terminal-shell {
+    background: var(--nl-bg-subtle, #f9fafb);
+    border-color: var(--rt-light-line);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) #rpg_tracker_profile_group,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) #rpg_tracker_ollama_group,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) #rpg_tracker_openai_group {
+    background: var(--rt-light-fill);
+    border: 1px solid var(--rt-light-line);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rpg-debug-text,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rpg-debug-text-preview,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-map-evo-debug-memory-pre {
+    background: var(--nl-bg-subtle, #f9fafb);
+    color: var(--rt-text);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .inline-drawer .inline-drawer,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .inline-drawer .inline-drawer .inline-drawer-content {
+    background: var(--rt-light-fill);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-cr-row,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-loc-settings-subheader,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-dungeon-map-evolution-entry,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-map-evo-debug-stat,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-map-evo-debug-arc,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-immersion-npc-tile {
+    background: var(--rt-light-fill);
+    border-color: var(--rt-light-line);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-dungeon-map-view-switch {
+    background: var(--rt-light-fill);
+    border-color: var(--rt-light-line);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-dungeon-map-area,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-dungeon-map-raw {
+    background: var(--nl-bg-base, #ffffff);
+    color: var(--rt-text);
+}
+
+/* --------------------------------------------------------------------------
+ * 14. 图片占位 / 加载遮罩
+ *    占位块原来是黑底（等图片加载时不刺眼），浅色下改成中性灰；
+ *    加载遮罩做成浅色磨砂，避免整块发黑。
+ * ------------------------------------------------------------------------ */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-npc-portrait-wrap,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-loc-thumb-wrap,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-loc-popup-hero-wrap,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-immersion-hero-wrap,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-immersion-npc-thumb,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-charpicker-avatar,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-slot,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-weight-bar-wrap,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-bottom-xp-content .rt-xp-bar-wrap {
+    background: #f1f3f5;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-npc-portrait-gen-overlay,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-loc-image-gen-overlay,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-immersion-hero-loading {
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--rt-text);
+    backdrop-filter: blur(2px);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-immersion-map-popped-body {
+    background: #f1f3f5;
+}
+
+/* 模态遮罩保持压暗，只把纯黑调浅一档 */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-charpicker-overlay,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-settings-overlay .rt-so-dim {
+    background: rgba(15, 17, 21, 0.35);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-charpicker-search,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-npc-form-input {
+    background: var(--rt-bg);
+    border-color: var(--rt-light-line-strong);
+    color: var(--rt-text);
+}
+
+/* --------------------------------------------------------------------------
+ * 15. 写死为白色文字的 24 处规则
+ * ------------------------------------------------------------------------ */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-tutorial-lookback input[type="text"]:disabled,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-tutorial-lookback-disabled,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-obj-pending .rt-obj-icon,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-quest-dismiss-btn,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-npc-action-btn:hover,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-npc-creator-tab,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-npc-library-hint,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-npc-library-icon-btn:hover,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-archetype-chip {
+    color: var(--rt-text-muted);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-cr-help-icon,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .fa-circle-question[title] {
+    color: rgba(15, 17, 21, 0.28);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-cr-help-icon:hover,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-cr-help-icon:focus-visible {
+    color: var(--rt-accent);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-npc-form-label {
+    color: var(--rt-text-muted);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-npc-form-input::placeholder,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-charpicker-search::placeholder {
+    color: var(--nl-text-placeholder, #adb2b8);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-loc-popup-breadcrumb,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-immersion-breadcrumb {
+    color: var(--rt-text-secondary, #61666b);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-slot-used,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-slot.partial {
+    color: rgba(15, 17, 21, 0.35);
+}
+
+/* --------------------------------------------------------------------------
+ * 16. 仍写死深色底的控件
+ * ------------------------------------------------------------------------ */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-lookback-field-input,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-agent-terminal-direct-lookback,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-map-updater-direct-lookback,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) #rt-prompt-context-val {
+    background: var(--rt-bg);
+    color: var(--rt-text);
+    border: 1px solid var(--rt-light-line-strong);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-cleanup-dropdown {
+    background: var(--rt-bg);
+    border: var(--rt-border);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-api-setup-shot {
+    background: #f1f3f5;
+    color: var(--rt-text-muted);
+}
+
+/* 行内 style="background:#333" 的「+ Add Custom Tag」按钮 */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) #rt-agent-add-custom-tag {
+    background: var(--nl-bg-subtle, #f9fafb) !important;
+    border: 1px solid var(--rt-light-line-strong) !important;
+    color: var(--rt-text) !important;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) #rt-agent-add-custom-tag:hover {
+    background: var(--rt-light-fill-hover) !important;
+}
+
+/* 其他行内深色块兜底 */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="background: #252535"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="background:#252535"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="background: #151525"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) [style*="background:#151525"] {
+    background: var(--rt-bg) !important;
+}
+
+/* --------------------------------------------------------------------------
+ * 17. 设置抽屉与 body 级弹层
+ *     设置抽屉挂在 #extensions_settings2 里，不在面板内部；主题切换时
+ *     JS 会给 <body> 打上 rt-theme-light-active，这里沿用同一套色板。
+ * ------------------------------------------------------------------------ */
+body.rt-theme-light-active .rpg-tracker-settings {
+    color: var(--nl-text, #0f1115);
+}
+
+body.rt-theme-light-active .rpg-tracker-settings input[type="text"],
+body.rt-theme-light-active .rpg-tracker-settings input[type="number"],
+body.rt-theme-light-active .rpg-tracker-settings input[type="search"],
+body.rt-theme-light-active .rpg-tracker-settings textarea,
+body.rt-theme-light-active .rpg-tracker-settings select {
+    background-color: var(--nl-bg-base, #ffffff) !important;
+    color: var(--nl-text, #0f1115) !important;
+    border: 1px solid var(--nl-stroke-3, rgba(0, 0, 0, 0.12)) !important;
+    box-shadow: none !important;
+}
+
+body.rt-theme-light-active .rpg-tracker-settings [style*="rgba(0,0,0,0.3"],
+body.rt-theme-light-active .rpg-tracker-settings [style*="rgba(0, 0, 0, 0.3"],
+body.rt-theme-light-active .rpg-tracker-settings [style*="rgba(0,0,0,0.2"],
+body.rt-theme-light-active .rpg-tracker-settings [style*="rgba(0, 0, 0, 0.2"] {
+    background-color: rgba(15, 17, 21, 0.04) !important;
+}
+
+body.rt-theme-light-active .rpg-tracker-settings [style*="rgba(255, 255, 255, 0.1"],
+body.rt-theme-light-active .rpg-tracker-settings [style*="rgba(255, 255, 255, 0.08"],
+body.rt-theme-light-active .rpg-tracker-settings [style*="rgba(255, 255, 255, 0.06"] {
+    border-color: rgba(15, 17, 21, 0.10) !important;
+}
+
+body.rt-theme-light-active .rpg-tracker-settings code,
+body.rt-theme-light-active .rpg-tracker-settings pre {
+    background: rgba(15, 17, 21, 0.05);
+    color: var(--nl-text, #0f1115);
+}
+
+/* 弹层（主题向导预览、自定义字段编辑器）默认是深色卡片 */
+body.rt-theme-light-active .rt-light-popup {
+    --rt-popup-bg: var(--nl-bg-base, #ffffff);
+    --rt-popup-text: var(--nl-text, #0f1115);
+    --rt-accent: var(--nl-accent, #4176e6);
+    --rt-accent-bg: var(--nl-bg-accent-soft, #e4edfd);
+    border: 1px solid var(--nl-stroke-4, rgba(0, 0, 0, 0.16)) !important;
+    box-shadow: var(--nl-shadow-overlay, 0 12px 32px rgba(0, 0, 0, 0.08)) !important;
+}
+
+/* --------------------------------------------------------------------------
+ * 18. 仍走 ST 深色变量的控件（--black*a 在亮色酒馆里不会翻转）
+ * ------------------------------------------------------------------------ */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-seg-toggle {
+    background: var(--rt-light-fill);
+    border-color: var(--rt-light-line);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-seg-toggle button + button {
+    border-left: 1px solid var(--rt-light-line);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-seg-toggle button:hover:not(.active) {
+    background: var(--rt-light-fill-hover);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-agent-view-mode-switch {
+    border-color: var(--rt-light-line);
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-order-item:hover {
+    background: var(--rt-light-fill-hover) !important;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-cr-input {
+    background: var(--rt-bg) !important;
+    color: var(--rt-text) !important;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-api-setup-card {
+    background: var(--rt-bg);
+    border: var(--rt-border);
+    box-shadow: var(--nl-shadow-overlay, 0 12px 32px rgba(0, 0, 0, 0.08));
+}
+
+/* 抽屉标题的投影在亮色下过重，压一档 */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .inline-drawer-header {
+    box-shadow: 0 1px 3px rgba(15, 17, 21, 0.06) !important;
+}
+
+body.rt-theme-light-active .rt-light-popup button,
+body.rt-theme-light-active .rt-light-popup select {
+    color: var(--rt-popup-text) !important;
+}
+
+body.rt-theme-light-active .rt-light-popup select {
+    background: var(--rt-popup-bg) !important;
+}

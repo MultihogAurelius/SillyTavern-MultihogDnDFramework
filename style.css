@@ -1,3 +1,5 @@
+@import url("./light-theme.css");
+
 /* Theme Scopes */
 .rpg-tracker-panel {
     /* Hacker (Default fallback) */
@@ -289,7 +291,7 @@
 }
 
 .rt-header-face .rpg-tracker-header-left {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-width: 0;
     overflow: visible;
 }
@@ -304,7 +306,7 @@
 
 .rt-header-face .rpg-tracker-header-right {
     flex: 0 0 auto;
-    margin-left: auto;
+    margin-left: 0;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -519,11 +521,14 @@
 }
 
 .rpg-tracker-header-center {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 0;
+    /* Flex item, not an absolute overlay: as an overlay it painted on top of the
+       right-hand controls once the panel got narrow ("TRACKER UPDATES PAUSED"
+       colliding with CHAT). Shrinking in-flow keeps it between title and
+       buttons and lets the ellipsis kick in before it can overlap anything. */
+    position: static;
+    transform: none;
+    flex: 0 1 auto;
+    min-width: 0;
     font-size: 9px;
     font-weight: bold;
     letter-spacing: 0.12em;
@@ -532,7 +537,7 @@
     opacity: 0.9;
     pointer-events: none;
     white-space: nowrap;
-    max-width: 40%;
+    max-width: 50%;
     overflow: hidden;
     text-overflow: ellipsis;
     text-align: center;
@@ -4557,7 +4562,7 @@
 
     .rt-header-face .rpg-tracker-header-left {
         min-width: 0 !important;
-        flex: 1 1 auto !important;
+        flex: 0 1 auto !important;
         gap: 4px !important;
         overflow: visible !important;
     }
@@ -4565,7 +4570,7 @@
     .rt-header-face .rpg-tracker-header-right {
         flex: 0 0 auto !important;
         flex-shrink: 0 !important;
-        margin-left: auto !important;
+        margin-left: 0 !important;
     }
 
     .rpg-tracker-header-left span {

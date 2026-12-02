@@ -66,11 +66,12 @@ export function handleCategorySettings(tag, targetEl) {
 
     const popup = document.createElement('div');
     popup.id = 'rt-cat-settings-popup';
+    popup.classList.add('rt-light-popup');
     popup.setAttribute('data-tag', tag);
     popup.style.cssText = `
-            position: fixed; z-index: 999999; background: #252535; border: 1px solid rgba(255,255,255,0.3);
+            position: fixed; z-index: 999999; background: var(--rt-popup-bg, #252535); border: 1px solid rgba(255,255,255,0.3);
             border-radius: 12px; padding: 14px; box-shadow: 0 12px 40px rgba(0,0,0,0.75);
-            backdrop-filter: blur(16px); color: #ffffff !important; font-family: sans-serif; width: 280px;
+            backdrop-filter: blur(16px); color: var(--rt-popup-text, #ffffff); font-family: sans-serif; width: 280px;
         `;
 
     const renderContent = () => {

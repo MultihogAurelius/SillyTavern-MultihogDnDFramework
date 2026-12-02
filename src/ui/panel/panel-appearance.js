@@ -106,6 +106,10 @@ export function applyTrackerThemeToDom(newTheme) {
     const settings = getSettings();
     const theme = newTheme || settings.trackerTheme || 'rt-theme-native';
 
+    // The light theme also needs to skin chrome that lives outside the panel
+    // (the settings drawer and body-level popups), so mirror it onto <body>.
+    document.body.classList.toggle('rt-theme-light-active', theme === 'rt-theme-light');
+
     const swapThemeOn = (/** @type {HTMLElement} */ el) => {
         Array.from(el.classList).filter(c => c.startsWith('rt-theme-')).forEach(c => el.classList.remove(c));
         el.classList.add(theme);
