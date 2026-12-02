@@ -253,6 +253,7 @@ export function handleRecolor(barId, currentBg, targetEl) {
 
     const popup = document.createElement('div');
     popup.id = 'rt-recolor-popup';
+    popup.classList.add('rt-light-popup');
     popup.style.cssText = `
             position: fixed; z-index: 999999; background: #252535; border: 1px solid rgba(255,255,255,0.3);
             border-radius: 12px; padding: 14px; box-shadow: 0 12px 40px rgba(0,0,0,0.75);

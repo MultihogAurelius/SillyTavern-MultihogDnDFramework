@@ -66,6 +66,7 @@ export function handleCategorySettings(tag, targetEl) {
 
     const popup = document.createElement('div');
     popup.id = 'rt-cat-settings-popup';
+    popup.classList.add('rt-light-popup');
     popup.setAttribute('data-tag', tag);
     popup.style.cssText = `
             position: fixed; z-index: 999999; background: #252535; border: 1px solid rgba(255,255,255,0.3);
