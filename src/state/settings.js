@@ -1637,6 +1637,7 @@ export const CHAT_STATE_GLOBAL_UI_KEYS = [
     'panelBgImage',
     'panelBgImageNight',
     'panelBgOverlayStrength',
+    'lightThemeBrightness',
     'agentPanelBgImage',
     'agentPanelBgImageNight',
     'agentPanelBgOverlayStrength',

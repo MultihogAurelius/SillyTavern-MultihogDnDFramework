@@ -8,6 +8,13 @@ vi.mock('../portrait-storage.js', () => ({
 import { blockToItems } from '../renderer.js';
 
 describe('inventory item rendering', () => {
+    it('uses the Light theme text color for common inventory names', () => {
+        const html = blockToItems('INVENTORY', 'Gear:\n- [Common] [E] Lasgun\n- [Common] Combat Knife').join('');
+        expect(html.match(/color:var\(--rt-rarity-common, #ffffff\)/g)).toHaveLength(2);
+        const light = readFileSync(new URL('../light-theme.css', import.meta.url), 'utf8');
+        expect(light).toContain('--rt-rarity-common: var(--rt-text)');
+    });
+
     it('preserves commas inside bullet-delimited D&D item names', () => {
         const items = blockToItems('INVENTORY', `
 Gear:

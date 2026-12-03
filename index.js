@@ -9193,6 +9193,20 @@ function organizeConnectionSettingsUI() {
         // Theme Select + Wizard
         const themeSelect = $('#rpg_tracker_theme_select');
         themeSelect.val(settings.trackerTheme || 'rt-theme-native');
+        const brightnessSlider = document.getElementById('rpg_tracker_light_brightness');
+        const brightnessValue = document.getElementById('rpg_tracker_light_brightness_value');
+        brightnessSlider.value = String(settings.lightThemeBrightness ?? 100);
+        const previewBrightness = () => {
+            const percent = brightnessSlider.value + '%';
+            document.body.style.setProperty('--rt-light-brightness', percent);
+            brightnessValue.textContent = percent;
+        };
+        previewBrightness();
+        brightnessSlider.addEventListener('input', previewBrightness);
+        brightnessSlider.addEventListener('change', () => {
+            settings.lightThemeBrightness = Number(brightnessSlider.value);
+            saveSettings(true);
+        });
 
         const wizardBlock = document.getElementById('rpg_tracker_theme_wizard_block');
         const showHideWizard = (theme) => {

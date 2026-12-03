@@ -136,6 +136,7 @@ export function buildDefaultSettings() {
 
         /** 0–100: day/night tint strength over the State Tracker backdrop. */
 
+        lightThemeBrightness: 100,
         panelBgOverlayStrength: 55,
 
         /** Optional detached Lorebook Agent panel backdrop. */

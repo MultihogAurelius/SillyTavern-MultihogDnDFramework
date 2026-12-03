@@ -1063,7 +1063,8 @@ export function renderDayNightBadge(str) {
         // 1. Process [Rarity] tags. They hide the tag and color everything that follows them.
         const rarityRx = /\[(poor|common|uncommon|rare|epic|legendary|artifact|heirloom)\]\s*([\s\S]*)/gi;
         let processed = str.replace(rarityRx, (match, rarity, rest) => {
-            const color = RARITY_COLORS[rarity.toLowerCase()];
+            const tier = rarity.toLowerCase();
+            const color = `var(--rt-rarity-${tier}, ${RARITY_COLORS[tier]})`;
             // Recursively process 'rest' for any font tags, but skip rarity tags (already handled)
             const safeInner = escapeHtmlWithColor(rest);
             spans.push(`<span style="color:${color}">${safeInner}</span>`);

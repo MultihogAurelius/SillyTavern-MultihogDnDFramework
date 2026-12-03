@@ -6529,7 +6529,7 @@ textarea.rt-cr-input {
     align-items: flex-start;
     padding: 4px 8px 6px;
     background: transparent;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--rt-agent-divider, rgba(255, 255, 255, 0.06));
     flex-shrink: 0;
 }
 
@@ -7633,6 +7633,14 @@ textarea.rt-cr-input {
 }
 
 /* Show buttons when header is hovered or entry parent is open (expanded) */
+.rt-agent-folder-hdr {
+    background: var(--rt-agent-folder-bg, rgba(255, 255, 255, 0.04));
+}
+
+.rt-agent-entry-el.open > .rt-agent-entry-hdr {
+    background: var(--rt-agent-open-entry-bg, rgba(255, 255, 255, 0.05));
+}
+
 .rpg-tracker-panel .rt-agent-entry-hdr:hover > .rt-agent-entry-clean,
 .rpg-tracker-panel .rt-agent-entry-hdr:hover > .rt-agent-entry-edit,
 .rpg-tracker-panel .rt-agent-entry-hdr:hover > .rt-agent-entry-delete,
