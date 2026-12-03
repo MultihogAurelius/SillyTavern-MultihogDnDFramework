@@ -112,8 +112,9 @@
                             <input type="range" id="rpg_tracker_light_brightness" min="75" max="100" step="1" value="100">
                         </div>
                         <label class="checkbox_label" style="margin-top: 4px;">
-                            <input id="rpg_tracker_daynight_cycle" type="checkbox" />
+                            <input id="rpg_tracker_daynight_cycle" type="checkbox" aria-describedby="rpg_tracker_daynight_unsupported" />
                             <span>Day/Night Cycle</span>
+                            <small id="rpg_tracker_daynight_unsupported" hidden>Unsupported in Light mode</small>
                             <i class="fa-solid fa-circle-question interactable" title="Shifts the tracker panel colors and header sky badge to match the current in-world time from [TIME] (requires an HH:MM clock). Seven phases: late night, dawn, morning, midday, afternoon, sunset, and night. Purely decorative — no effect on prompts or memo."></i>
                         </label>
                         <label class="checkbox_label" style="padding-left: 20px;">

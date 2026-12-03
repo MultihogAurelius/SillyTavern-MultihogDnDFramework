@@ -5323,9 +5323,9 @@ export function refreshRenderedView() {
         const footerTime = document.getElementById('rt-footer-time');
         if (footerTime) {
             if (s.panelLayoutMode === 'tabs' && currentTime) {
-                const { emoji, color } = getTimeOfDayInfo(currentTime);
+                const { emoji, color, phase } = getTimeOfDayInfo(currentTime);
                 footerTime.style.display = 'inline-flex';
-                footerTime.style.color = color !== 'inherit' ? color : '';
+                footerTime.style.color = phase ? `var(--rt-time-${phase}, ${color})` : '';
                 footerTime.textContent = emoji ? `${emoji} ${currentTime}` : currentTime;
                 footerTime.title = `Current Time: ${currentTime}`;
             } else {
@@ -5557,6 +5557,15 @@ const DAYNIGHT_PHASE_CLASSES = [
     'rt-phase-afternoon', 'rt-phase-sunset', 'rt-phase-night',
 ];
 
+function syncDayNightCycleControl(settings) {
+    const unsupported = settings.trackerTheme === 'rt-theme-light';
+    $('#rpg_tracker_daynight_cycle')
+        .prop('checked', !unsupported && !!settings.dayNightCycleEnabled)
+        .prop('disabled', unsupported);
+    const note = document.getElementById('rpg_tracker_daynight_unsupported');
+    if (note) note.hidden = !unsupported;
+}
+
 /**
  * Applies day/night cycle styling to all tracker panels: phase CSS vars + header badge.
  * @param {object} settings
@@ -5566,7 +5575,7 @@ function applyDayNightCycleUI(settings, memoText) {
     const timeMatch = (memoText || '').match(/\[TIME\]([\s\S]*?)\[\/TIME\]/i);
     const currentTimeStr = timeMatch ? extractCurrentTimeStr(timeMatch[1]) : '';
     const phase = currentTimeStr ? getTimeOfDayInfo(currentTimeStr).phase : '';
-    const cycleActive = !!(settings.dayNightCycleEnabled && phase);
+    const cycleActive = !!(settings.trackerTheme !== 'rt-theme-light' && settings.dayNightCycleEnabled && phase);
     const bgNightPhase = phase === 'night' || phase === 'lateNight';
 
     for (const panel of document.querySelectorAll('.rpg-tracker-panel')) {
@@ -5595,7 +5604,8 @@ function refreshDayNightCycleFromMemo(memoText) {
 function refreshDayNightCycleFromCurrentMemo() {
     const settings = getSettings();
     const ta = /** @type {HTMLTextAreaElement|null} */ (document.getElementById('rpg-tracker-memo'));
-    refreshDayNightCycleFromMemo(ta ? ta.value : settings.currentMemo || '');
+    syncDayNightCycleControl(settings);
+    applyDayNightCycleUI(settings, ta ? ta.value : settings.currentMemo || '');
 }
 
 /**
@@ -7547,7 +7557,9 @@ function organizeConnectionSettingsUI() {
 
         syncMainSyspromptBackupControlsUi();
 
-        $('#rpg_tracker_daynight_cycle').prop('checked', !!settings.dayNightCycleEnabled).on('change', function () {
+        syncDayNightCycleControl(settings);
+        $('#rpg_tracker_daynight_cycle').on('change', function () {
+            if (settings.trackerTheme === 'rt-theme-light') return;
             settings.dayNightCycleEnabled = !!$(this).prop('checked');
             saveSettings();
             const ta = document.getElementById('rpg-tracker-memo');
@@ -12833,7 +12845,7 @@ RULES:
             $('#rpg_tracker_chat_link_enabled').prop('checked', !!s.chatLinkEnabled);
             $('#rpg_tracker_chat_setup_link_enabled').prop('checked', !!s.chatSetupLinkEnabled);
             $('#rpg_tracker_debug').prop('checked', !!s.debugMode);
-            $('#rpg_tracker_daynight_cycle').prop('checked', !!s.dayNightCycleEnabled);
+            syncDayNightCycleControl(s);
             $('#rpg_tracker_xp_bar_bottom').prop('checked', !!s.xpBarAtBottom);
             if (typeof globalThis._rpgSyncPanelBgSettingsUi === 'function') {
                 globalThis._rpgSyncPanelBgSettingsUi();

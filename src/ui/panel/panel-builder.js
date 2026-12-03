@@ -1816,9 +1816,9 @@ export function createPanel(dependencies) {
                             <div class="rt-npc-portrait-gen-overlay" title="${portraitSrc ? 'Manage portrait' : 'Generate portrait'}">${portraitSrc ? '⚙️' : '🎨'}</div>
                         </div>
                         <div class="rt-npc-info">
-                            <div class="rt-npc-name" style="color:#c4b5fd;">${escapeHtml(pc.name)}</div>
+                            <div class="rt-npc-name" style="color:var(--rt-pc-name-color, #c4b5fd);">${escapeHtml(pc.name)}</div>
                             <div class="rt-npc-desc">${escapeHtml(desc)}</div>
-                            <span class="rt-npc-status-badge active" style="background:rgba(120,80,220,0.15);color:#c4b5fd;border:1px solid rgba(120,80,220,0.5);">👤 Player Character</span>
+                            <span class="rt-npc-status-badge active" style="background:rgba(120,80,220,0.15);color:var(--rt-pc-name-color, #c4b5fd);border:1px solid rgba(120,80,220,0.5);">👤 Player Character</span>
                             <div class="rt-npc-actions">
                                 <button class="rt-npc-action-btn rt-npc-view" title="View PC card"><i class="fa-solid fa-address-card"></i> Full PC Card</button>
                                 <button class="rt-npc-action-btn rt-npc-library" title="Save to Library"><i class="fa-solid fa-bookmark"></i></button>
@@ -5656,12 +5656,12 @@ ${namingRule}`;
             const parseSegs = (fmt) => (fmt || 'Name | Description | Keywords').split('|').map(s => s.trim());
             const bar = document.createElement('div');
             bar.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; gap:2px; margin-bottom:2px; font-family:var(--rt-font-mono);';
-            const chipSt = 'padding:1px 6px; border-radius:10px; background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.32); font-size:0.708em; white-space:nowrap; cursor:default; user-select:none;';
-            const pipeSt = 'color:rgba(255,255,255,0.2); font-size:0.708em; padding:0 2px; user-select:none;';
-            const brktSt = 'color:rgba(255,255,255,0.18); font-size:0.708em; user-select:none;';
+            const chipSt = 'padding:1px 6px; border-radius:10px; background:rgba(255,255,255,0.06); color:var(--rt-agent-slot-text, rgba(255,255,255,0.32)); font-size:0.708em; white-space:nowrap; cursor:default; user-select:none;';
+            const pipeSt = 'color:var(--rt-agent-slot-text, rgba(255,255,255,0.2)); font-size:0.708em; padding:0 2px; user-select:none;';
+            const brktSt = 'color:var(--rt-agent-slot-text, rgba(255,255,255,0.18)); font-size:0.708em; user-select:none;';
             const inpSt = 'font-size:0.692em; padding:1px 4px; border-radius:10px; background:rgba(0,0,0,0.35); color:var(--rt-text); border:1px solid rgba(255,255,255,0.18); text-align:center; outline:none; min-width:28px; box-sizing:content-box;';
-            const rmSt = 'display:inline-flex; align-items:center; justify-content:center; min-width:15px; min-height:15px; margin-left:1px; flex-shrink:0; border-radius:4px; background:rgba(255,80,80,0.12); border:1px solid rgba(255,120,120,0.28); color:#cc8888; font-size:0.72em; font-weight:bold; line-height:1; cursor:pointer; padding:0; box-sizing:border-box;';
-            const addSt = 'display:inline-flex; align-items:center; justify-content:center; min-width:15px; min-height:15px; flex-shrink:0; border-radius:4px; background:rgba(0,255,170,0.08); border:1px solid rgba(0,255,170,0.32); color:var(--rt-accent); font-size:0.78em; font-weight:bold; line-height:1; cursor:pointer; padding:0 1px; margin:0 1px; box-sizing:border-box; opacity:0.95;';
+            const rmSt = 'display:inline-flex; align-items:center; justify-content:center; min-width:15px; min-height:15px; margin-left:1px; flex-shrink:0; border-radius:4px; background:rgba(255,80,80,0.12); border:1px solid rgba(255,120,120,0.28); color:var(--rt-agent-slot-remove-text, #cc8888); font-size:0.72em; font-weight:bold; line-height:1; cursor:pointer; padding:0; box-sizing:border-box;';
+            const addSt = 'display:inline-flex; align-items:center; justify-content:center; min-width:15px; min-height:15px; flex-shrink:0; border-radius:4px; background:rgba(0,255,170,0.08); border:1px solid rgba(0,255,170,0.32); color:var(--rt-agent-slot-text, var(--rt-accent)); font-size:0.78em; font-weight:bold; line-height:1; cursor:pointer; padding:0 1px; margin:0 1px; box-sizing:border-box; opacity:var(--rt-agent-slot-action-opacity, 0.95);';
 
             const renderBar = (currentFmt) => {
                 bar.innerHTML = '';
@@ -5779,7 +5779,7 @@ ${namingRule}`;
                 header.innerHTML = `
                         <input type="checkbox" class="rt-agent-module-check" ${config.enabled ? 'checked' : ''} style="cursor:pointer; margin:0; flex-shrink:0;">
                         <span style="font-size:0.769em; font-weight:bold; opacity:0.7; flex:1;">${moduleLabel}</span>
-                        <button class="rt-agent-module-reset" style="background:transparent; border:none; color:var(--rt-accent); cursor:pointer; font-size:0.692em; padding:0 4px; opacity:0.5;" title="Reset slots and instruction to default"><i class="fa-solid fa-arrow-rotate-left"></i></button>
+                        <button class="rt-agent-module-reset" style="background:transparent; border:none; color:var(--rt-agent-slot-text, var(--rt-accent)); cursor:pointer; font-size:0.692em; padding:0 4px; opacity:var(--rt-agent-slot-action-opacity, 0.5);" title="Reset slots and instruction to default"><i class="fa-solid fa-arrow-rotate-left"></i></button>
                     `;
                 header.querySelector('.rt-agent-module-check').addEventListener('change', (e) => {
                     const st = getSettings();

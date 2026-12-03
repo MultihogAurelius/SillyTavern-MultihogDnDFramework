@@ -60,6 +60,13 @@ body:not(.rt-theme-light-active) #rpg_tracker_light_brightness_row {
     --rt-rarity-legendary: #914400;
     --rt-rarity-artifact: #715312;
     --rt-rarity-heirloom: #006876;
+    --rt-time-lateNight: #293060;
+    --rt-time-dawn: #5b2b18;
+    --rt-time-morning: #513704;
+    --rt-time-midday: #493604;
+    --rt-time-afternoon: #523507;
+    --rt-time-sunset: #602710;
+    --rt-time-night: #322761;
     --rt-text-muted: var(--nl-text-tertiary, #81858c);
     --rt-font: var(--mainFontFamily, system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif);
     --rt-font-mono: var(--monoFontFamily, "SF Mono", Consolas, "PingFang SC", monospace);
@@ -78,8 +85,27 @@ body:not(.rt-theme-light-active) #rpg_tracker_light_brightness_row {
     --rt-light-line: rgba(15, 17, 21, 0.08);
     --rt-light-line-strong: rgba(15, 17, 21, 0.14);
     --rt-agent-divider: rgba(15, 17, 21, 0.24);
+    --rt-agent-heading-color: var(--rt-text);
+    --rt-agent-heading-opacity: 0.8;
+    --rt-agent-slot-text: #16384f;
+    --rt-agent-slot-remove-text: #641c26;
+    --rt-agent-slot-action-opacity: 1;
     --rt-agent-folder-bg: var(--rt-light-base);
     --rt-agent-open-entry-bg: color-mix(in srgb, var(--rt-light-base) 85%, #a9c5f8);
+    --rt-progression-evolve-text: #3c1b50;
+    --rt-progression-info-text: #103449;
+    --rt-progression-success-text: #163820;
+    --rt-progression-danger-text: #591a1a;
+    --rt-progression-inactive-text: #303b48;
+    --rt-terminal-text: #172231;
+    --rt-terminal-thought: #3c4859;
+    --rt-terminal-tool: #194d76;
+    --rt-terminal-result: #622e79;
+    --rt-terminal-error: #8c2525;
+    --rt-terminal-finish: #145332;
+    --rt-terminal-start: #644606;
+    --rt-terminal-opacity: 1;
+    --rt-pc-name-color: #3a205e;
     --rt-light-fill: rgba(15, 17, 21, 0.04);
     --rt-light-fill-hover: rgba(15, 17, 21, 0.07);
     --rt-light-inset: inset 0 1px 2px rgba(15, 17, 21, 0.06);
@@ -202,6 +228,23 @@ body:not(.rt-theme-light-active) #rpg_tracker_light_brightness_row {
 /* --------------------------------------------------------------------------
  * 5. 数据小件：血条 / 生命骰 / 标签 / 背包 / 法术
  * ------------------------------------------------------------------------ */
+.rpg-tracker-panel.rt-theme-light .rt-entity-sub-line {
+    opacity: 1;
+}
+
+.rpg-tracker-panel.rt-theme-light .rt-entity-sub-label {
+    opacity: 0.95;
+}
+
+.rpg-tracker-panel.rt-theme-light :is(.rt-entity-attributes, .rt-hp-label) {
+    color: #394756;
+}
+
+.rpg-tracker-panel.rt-theme-light .rt-paren-highlight {
+    background: rgba(176, 86, 0, 0.08);
+    color: color-mix(in srgb, #9a4000 var(--rt-light-brightness, 100%), black);
+}
+
 :is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-hp-bar-wrap,
 :is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-xp-bar-wrap,
 :is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-bar-wrap {
@@ -454,6 +497,24 @@ body:not(.rt-theme-light-active) #rpg_tracker_light_brightness_row {
 :is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-agent-terminal-shell {
     background: var(--rt-light-subtle);
     border-color: var(--rt-light-line);
+}
+
+.rpg-tracker-panel.rt-theme-light .rt-agent-terminal-direct-prompt {
+    color: var(--rt-terminal-finish);
+}
+
+.rpg-tracker-panel.rt-theme-light .rt-agent-terminal-direct-input::placeholder,
+.rpg-tracker-panel.rt-theme-light .rt-agent-terminal-direct-run {
+    opacity: 1;
+}
+
+.rpg-tracker-panel.rt-theme-light .rt-agent-terminal-direct-run {
+    color: var(--rt-terminal-thought);
+}
+
+.rpg-tracker-panel.rt-theme-light .rt-agent-terminal-direct-input::placeholder,
+.rpg-tracker-panel.rt-theme-light .rt-agent-terminal-direct-lookback-text {
+    color: var(--rt-terminal-thought) !important;
 }
 
 :is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) #rpg_tracker_profile_group,

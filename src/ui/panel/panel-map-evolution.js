@@ -3,8 +3,8 @@ import { createChatCommitGuard, chatCommitResult, ignoreChatCancellation } from 
 import { runtimeState } from '../../app/runtime-state.js';
 import { evolutionIntervalHoursForSettings, summarizeMapEvolutionSchedule } from '../../../map-evolution-lib.js';
 
-const BADGE_ON = 'font-size:0.692em; padding:1px 7px; border-radius:10px; font-weight:bold; cursor:pointer; user-select:none; background:rgba(52,168,83,0.18); color:#34a853; border:1px solid rgba(52,168,83,0.3);';
-const BADGE_OFF = 'font-size:0.692em; padding:1px 7px; border-radius:10px; font-weight:bold; cursor:pointer; user-select:none; background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.35); border:1px solid rgba(255,255,255,0.1);';
+const BADGE_ON = 'font-size:0.692em; padding:1px 7px; border-radius:10px; font-weight:bold; cursor:pointer; user-select:none; background:rgba(52,168,83,0.18); color:var(--rt-progression-success-text, #34a853); border:1px solid rgba(52,168,83,0.3);';
+const BADGE_OFF = 'font-size:0.692em; padding:1px 7px; border-radius:10px; font-weight:bold; cursor:pointer; user-select:none; background:rgba(255,255,255,0.06); color:var(--rt-progression-inactive-text, rgba(255,255,255,0.35)); border:1px solid rgba(255,255,255,0.1);';
 
 function syncTickRows(agentPanel, scope) {
     const nRow = agentPanel.querySelector('#rt-agent-map-evo-n-row');

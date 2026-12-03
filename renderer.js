@@ -1679,10 +1679,10 @@ function formatValueToCurrency(totalCp, detectedCurrency) {
                     }
                     const asMarker = tryRenderMarker(line, tag, '', idx);
                     if (asMarker !== null) return asMarker;
-                    const { emoji: lineEmoji, color } = getTimeOfDayInfo(line);
+                    const { emoji: lineEmoji, color, phase } = getTimeOfDayInfo(line);
                     const linePrefix = lineEmoji ? `<span class="rt-tod-emoji" style="margin-right:4px;">${lineEmoji}</span>` : '';
-                    const content = (color !== 'inherit') 
-                        ? `<span style="color: ${color};">${escapeHtmlWithColor(line)}</span>`
+                    const content = phase
+                        ? `<span style="color: var(--rt-time-${phase}, ${color});">${escapeHtmlWithColor(line)}</span>`
                         : escapeHtmlWithColor(line);
                     return `<div class="rt-card-line">${linePrefix}${content}</div>`;
                 });
@@ -3299,15 +3299,15 @@ export function renderQuestLog(quests, currentTime, collapsed, detached, filterT
         return steps.map(step => {
             const time = new Date(step.timestamp).toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
             let icon = 'fa-brain';
-            let color = 'var(--rt-custom-text-muted)';
+            let color = 'var(--rt-terminal-thought, var(--rt-custom-text-muted))';
             let title = 'Thought';
 
             switch (step.type) {
-                case 'tool': icon = 'fa-screwdriver-wrench'; color = '#3498db'; title = 'Tool'; break;
-                case 'result': icon = 'fa-list-ul'; color = '#9b59b6'; title = 'Result'; break;
-                case 'error': icon = 'fa-circle-exclamation'; color = '#e74c3c'; title = 'Error'; break;
-                case 'finish': icon = 'fa-circle-check'; color = '#2ecc71'; title = 'Finished'; break;
-                case 'start': icon = 'fa-play'; color = '#f1c40f'; title = 'Starting'; break;
+                case 'tool': icon = 'fa-screwdriver-wrench'; color = 'var(--rt-terminal-tool, #3498db)'; title = 'Tool'; break;
+                case 'result': icon = 'fa-list-ul'; color = 'var(--rt-terminal-result, #9b59b6)'; title = 'Result'; break;
+                case 'error': icon = 'fa-circle-exclamation'; color = 'var(--rt-terminal-error, #e74c3c)'; title = 'Error'; break;
+                case 'finish': icon = 'fa-circle-check'; color = 'var(--rt-terminal-finish, #2ecc71)'; title = 'Finished'; break;
+                case 'start': icon = 'fa-play'; color = 'var(--rt-terminal-start, #f1c40f)'; title = 'Starting'; break;
             }
 
             const content = escapeHtml(step.content);
@@ -3315,13 +3315,13 @@ export function renderQuestLog(quests, currentTime, collapsed, detached, filterT
 
             return `
             <div class="rt-terminal-step" style="margin-bottom: 8px; font-family: var(--rt-custom-font-mono, monospace); font-size: 11px;">
-                <div class="rt-terminal-header" style="display: flex; align-items: center; gap: 8px; opacity: 0.8;">
-                    <span style="font-size: 9px; opacity: 0.5;">${time}</span>
+                <div class="rt-terminal-header" style="display: flex; align-items: center; gap: 8px; opacity: var(--rt-terminal-opacity, 0.8);">
+                    <span style="font-size: 9px; color: var(--rt-terminal-thought, inherit); opacity: var(--rt-terminal-opacity, 0.5);">${time}</span>
                     <i class="fa-solid ${icon}" style="color: ${color}; width: 14px; text-align: center;"></i>
                     <b style="color: ${color}; text-transform: uppercase; letter-spacing: 0.5px;">${title}</b>
-                    ${metadata.time ? `<span style="margin-left: auto; font-size: 10px; opacity: 0.6;">Worked for ${metadata.time}s</span>` : ''}
+                    ${metadata.time ? `<span style="margin-left: auto; font-size: 10px; color: var(--rt-terminal-thought, inherit); opacity: var(--rt-terminal-opacity, 0.6);">Worked for ${metadata.time}s</span>` : ''}
                 </div>
-                <div class="rt-terminal-content" style="margin-top: 4px; padding-left: 22px; line-height: 1.4; white-space: pre-wrap; word-break: break-all; color: var(--rt-custom-text);">
+                <div class="rt-terminal-content" style="margin-top: 4px; padding-left: 22px; line-height: 1.4; white-space: pre-wrap; word-break: break-all; color: var(--rt-terminal-text, var(--rt-custom-text));">
                     ${content}
                 </div>
             </div>`;

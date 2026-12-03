@@ -93,7 +93,7 @@ export function buildPanelMarkup({ settings, agentPanelCollapsedClass }) {
                 <div class="rpg-tracker-content" style="flex: 1; min-height: 0; resize: none; padding: 10px; color: var(--rt-text); display: flex; flex-direction: column;">
                     <!-- Quick Settings Collapsible Header -->
                     <div id="rt-agent-settings-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; cursor: pointer; padding-bottom: 4px; border-bottom: 1px solid var(--rt-agent-divider, rgba(255,255,255,0.08)); user-select: none; flex-shrink: 0;">
-                        <div style="font-weight: bold; font-size: 0.846em; display: flex; align-items: center; gap: 6px; color: var(--rt-text-muted);">
+                        <div style="font-weight: bold; font-size: 0.846em; display: flex; align-items: center; gap: 6px; color: var(--rt-agent-heading-color, var(--rt-text-muted)); opacity: var(--rt-agent-heading-opacity, 1);">
                             <i class="fa-solid ${settings.agentSettingsOpen !== false ? 'fa-chevron-down' : 'fa-chevron-right'}" id="rt-agent-settings-toggle-icon"></i> Quick Settings
                         </div>
                         <button id="rt-agent-help-btn" style="background: var(--rt-accent-bg); border: 1px solid var(--rt-accent-dim); color: var(--rt-accent); border-radius: 12px; width: 18px; height: 18px; font-size: 0.769em; cursor: pointer; display: flex; align-items: center; justify-content: center; margin: 0; flex-shrink: 0;" title="What is the Lorebook Agent?">?</button>
@@ -180,7 +180,7 @@ export function buildPanelMarkup({ settings, agentPanelCollapsedClass }) {
 
                     <!-- Modular Repertoire Collapsible Header -->
                     <div id="rt-agent-modules-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; cursor: pointer; padding-bottom: 4px; border-bottom: 1px solid var(--rt-agent-divider, rgba(255,255,255,0.08)); user-select: none; flex-shrink: 0;">
-                        <div style="font-weight: bold; font-size: 0.846em; display: flex; align-items: center; gap: 6px; color: var(--rt-text-muted);">
+                        <div style="font-weight: bold; font-size: 0.846em; display: flex; align-items: center; gap: 6px; color: var(--rt-agent-heading-color, var(--rt-text-muted)); opacity: var(--rt-agent-heading-opacity, 1);">
                             <i class="fa-solid ${settings.agentModulesOpen !== false ? 'fa-chevron-down' : 'fa-chevron-right'}" id="rt-agent-modules-toggle-icon"></i> Modular Repertoire (Prompt Rules)
                         </div>
                     </div>
@@ -197,7 +197,7 @@ export function buildPanelMarkup({ settings, agentPanelCollapsedClass }) {
 
                     <!-- Terminal/Direct Prompt Collapsible Header -->
                     <div id="rt-agent-console-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; cursor: pointer; padding-bottom: 4px; border-bottom: 1px solid var(--rt-agent-divider, rgba(255,255,255,0.08)); user-select: none; flex-shrink: 0;">
-                        <div style="font-weight: bold; font-size: 0.846em; display: flex; align-items: center; gap: 6px; color: var(--rt-text-muted);">
+                        <div style="font-weight: bold; font-size: 0.846em; display: flex; align-items: center; gap: 6px; color: var(--rt-agent-heading-color, var(--rt-text-muted)); opacity: var(--rt-agent-heading-opacity, 1);">
                             <i class="fa-solid ${settings.agentConsoleOpen !== false ? 'fa-chevron-down' : 'fa-chevron-right'}" id="rt-agent-console-toggle-icon"></i> Terminal/Direct Prompt
                         </div>
                     </div>
@@ -270,7 +270,7 @@ export function buildPanelMarkup({ settings, agentPanelCollapsedClass }) {
             return `
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px;">
                             <div class="rt-agent-view-mode-switch rt-agent-terminal-tabs" id="rt-agent-terminal-tabs" role="tablist" aria-label="Terminal/Direct Prompt">${tabButtons}</div>
-                            <button id="rt-agent-terminal-clear" style="background: transparent; border: none; color: #ff5555; font-size: 0.692em; cursor: pointer; opacity: 0.7; flex-shrink: 0;">Clear</button>
+                            <button id="rt-agent-terminal-clear" style="background: transparent; border: none; color: var(--rt-terminal-error, #ff5555); font-size: 0.692em; cursor: pointer; opacity: var(--rt-terminal-opacity, 0.7); flex-shrink: 0;">Clear</button>
                         </div>
                         <div id="rt-agent-terminal-panes">${panes}</div>`;
         })()}
@@ -288,11 +288,11 @@ export function buildPanelMarkup({ settings, agentPanelCollapsedClass }) {
 
                     <!-- Map Evolution Collapsible Header -->
                     <div id="rt-agent-map-evo-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; cursor: pointer; padding-bottom: 4px; border-bottom: 1px solid var(--rt-agent-divider, rgba(255,255,255,0.08)); user-select: none; flex-shrink: 0;">
-                        <div style="font-weight: bold; font-size: 0.846em; display: flex; align-items: center; gap: 6px; color: var(--rt-text-muted);">
+                        <div style="font-weight: bold; font-size: 0.846em; display: flex; align-items: center; gap: 6px; color: var(--rt-agent-heading-color, var(--rt-text-muted)); opacity: var(--rt-agent-heading-opacity, 1);">
                             <i class="fa-solid ${settings.agentMapEvolutionOpen ? 'fa-chevron-down' : 'fa-chevron-right'}" id="rt-agent-map-evo-toggle-icon"></i>
                             🗺️ Map Evolution
                         </div>
-                        <span id="rt-agent-map-evo-enabled-badge" style="font-size:0.692em; padding:1px 7px; border-radius:10px; font-weight:bold; cursor:pointer; user-select:none; ${settings.mapEvolutionEnabled !== false ? 'background:rgba(52,168,83,0.18); color:#34a853; border:1px solid rgba(52,168,83,0.3);' : 'background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.35); border:1px solid rgba(255,255,255,0.1);'}" title="Click to toggle Map Evolution">${settings.mapEvolutionEnabled !== false ? 'ON' : 'OFF'}</span>
+                        <span id="rt-agent-map-evo-enabled-badge" style="font-size:0.692em; padding:1px 7px; border-radius:10px; font-weight:bold; cursor:pointer; user-select:none; ${settings.mapEvolutionEnabled !== false ? 'background:rgba(52,168,83,0.18); color:var(--rt-progression-success-text, #34a853); border:1px solid rgba(52,168,83,0.3);' : 'background:rgba(255,255,255,0.06); color:var(--rt-progression-inactive-text, rgba(255,255,255,0.35)); border:1px solid rgba(255,255,255,0.1);'}" title="Click to toggle Map Evolution">${settings.mapEvolutionEnabled !== false ? 'ON' : 'OFF'}</span>
                     </div>
 
                     <!-- Map Evolution Drawer -->
@@ -343,24 +343,24 @@ export function buildPanelMarkup({ settings, agentPanelCollapsedClass }) {
                                 Selected maps use the checklist under Settings → Persistent Maps → Map Evolution.
                             </div>
                         </div>
-                        <button id="rt-agent-map-evo-fire-now" style="width:100%; background:rgba(156,39,176,0.15); border:1px solid rgba(156,39,176,0.3); color:#ce93d8; border-radius:4px; padding:5px; font-size:0.769em; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">
+                        <button id="rt-agent-map-evo-fire-now" style="width:100%; background:rgba(156,39,176,0.15); border:1px solid rgba(156,39,176,0.3); color:var(--rt-progression-evolve-text, #ce93d8); border-radius:4px; padding:5px; font-size:0.769em; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">
                             <i class="fa-solid fa-map-location-dot"></i> Evolve Now
                         </button>
-                        <button id="rt-agent-map-evo-reset-timeline" title="Clears per-site last-evolved timestamps so Map Evolution starts fresh from now" style="width:100%; background:rgba(234,67,53,0.1); border:1px solid rgba(234,67,53,0.25); color:rgba(234,67,53,0.75); border-radius:4px; padding:4px; font-size:0.692em; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:5px;">
+                        <button id="rt-agent-map-evo-reset-timeline" title="Clears per-site last-evolved timestamps so Map Evolution starts fresh from now" style="width:100%; background:rgba(234,67,53,0.1); border:1px solid rgba(234,67,53,0.25); color:var(--rt-progression-danger-text, rgba(234,67,53,0.75)); border-radius:4px; padding:4px; font-size:0.692em; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:5px;">
                             <i class="fa-solid fa-clock-rotate-left"></i> Reset Timeline
                         </button>
-                        <button id="rt-agent-map-evo-testing-ground" title="Advance time, spawn entities, and run Evolution ticks without playing" style="width:100%; background:rgba(125,211,252,0.1); border:1px solid rgba(125,211,252,0.28); color:#7dd3fc; border-radius:4px; padding:4px; font-size:0.692em; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:5px;">
+                        <button id="rt-agent-map-evo-testing-ground" title="Advance time, spawn entities, and run Evolution ticks without playing" style="width:100%; background:rgba(125,211,252,0.1); border:1px solid rgba(125,211,252,0.28); color:var(--rt-progression-info-text, #7dd3fc); border-radius:4px; padding:4px; font-size:0.692em; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:5px;">
                             <i class="fa-solid fa-flask"></i> Testing Ground
                         </button>
                     </div>
 
                     <!-- World Progression Collapsible Header -->
                     <div id="rt-agent-world-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; cursor: pointer; padding-bottom: 4px; border-bottom: 1px solid var(--rt-agent-divider, rgba(255,255,255,0.08)); user-select: none; flex-shrink: 0;">
-                        <div style="font-weight: bold; font-size: 0.846em; display: flex; align-items: center; gap: 6px; color: var(--rt-text-muted);">
+                        <div style="font-weight: bold; font-size: 0.846em; display: flex; align-items: center; gap: 6px; color: var(--rt-agent-heading-color, var(--rt-text-muted)); opacity: var(--rt-agent-heading-opacity, 1);">
                             <i class="fa-solid ${settings.agentWorldOpen ? 'fa-chevron-down' : 'fa-chevron-right'}" id="rt-agent-world-toggle-icon"></i>
                             🌍 World Progression
                         </div>
-                        <span id="rt-agent-world-enabled-badge" style="font-size:0.692em; padding:1px 7px; border-radius:10px; font-weight:bold; cursor:pointer; user-select:none; ${settings.worldProgressionEnabled ? 'background:rgba(52,168,83,0.18); color:#34a853; border:1px solid rgba(52,168,83,0.3);' : 'background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.35); border:1px solid rgba(255,255,255,0.1);'}" title="Click to toggle World Progression">${settings.worldProgressionEnabled ? 'ON' : 'OFF'}</span>
+                        <span id="rt-agent-world-enabled-badge" style="font-size:0.692em; padding:1px 7px; border-radius:10px; font-weight:bold; cursor:pointer; user-select:none; ${settings.worldProgressionEnabled ? 'background:rgba(52,168,83,0.18); color:var(--rt-progression-success-text, #34a853); border:1px solid rgba(52,168,83,0.3);' : 'background:rgba(255,255,255,0.06); color:var(--rt-progression-inactive-text, rgba(255,255,255,0.35)); border:1px solid rgba(255,255,255,0.1);'}" title="Click to toggle World Progression">${settings.worldProgressionEnabled ? 'ON' : 'OFF'}</span>
                     </div>
 
                     <!-- World Progression Drawer -->
@@ -385,16 +385,16 @@ export function buildPanelMarkup({ settings, agentPanelCollapsedClass }) {
                             <input type="text" inputmode="numeric" pattern="[0-9]*" id="rt-agent-world-locations" value="${settings.worldProgressionLocationsPerReport ?? 3}" style="width:50px; background:var(--rt-card-bg); color:var(--rt-text); border:var(--rt-border); border-radius:3px; text-align:center; font-size:0.769em; padding:2px;" title="How many location dossiers receive their own section in each report.">
                             <span style="font-size:0.769em; opacity:0.5;">per report</span>
                         </div>
-                        <button id="rt-agent-world-fire-now" style="width:100%; background:rgba(52,168,83,0.15); border:1px solid rgba(52,168,83,0.3); color:#34a853; border-radius:4px; padding:5px; font-size:0.769em; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">
+                        <button id="rt-agent-world-fire-now" style="width:100%; background:rgba(52,168,83,0.15); border:1px solid rgba(52,168,83,0.3); color:var(--rt-progression-success-text, #34a853); border-radius:4px; padding:5px; font-size:0.769em; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">
                             <i class="fa-solid fa-globe"></i> Fire Now
                         </button>
-                        <button id="rt-agent-world-fire-extra" style="width:100%; background:rgba(0,180,216,0.15); border:1px solid rgba(0,180,216,0.3); color:#00b4d8; border-radius:4px; padding:5px; font-size:0.769em; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:5px;">
+                        <button id="rt-agent-world-fire-extra" style="width:100%; background:rgba(0,180,216,0.15); border:1px solid rgba(0,180,216,0.3); color:var(--rt-progression-info-text, #00b4d8); border-radius:4px; padding:5px; font-size:0.769em; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:5px;">
                             <i class="fa-solid fa-wand-magic-sparkles"></i> Fire with Extra Instructions
                         </button>
-                        <button id="rt-agent-world-reset-timeline" title="Clears the last-fired timestamp so World Progression starts fresh from now" style="width:100%; background:rgba(234,67,53,0.1); border:1px solid rgba(234,67,53,0.25); color:rgba(234,67,53,0.75); border-radius:4px; padding:4px; font-size:0.692em; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:5px;">
+                        <button id="rt-agent-world-reset-timeline" title="Clears the last-fired timestamp so World Progression starts fresh from now" style="width:100%; background:rgba(234,67,53,0.1); border:1px solid rgba(234,67,53,0.25); color:var(--rt-progression-danger-text, rgba(234,67,53,0.75)); border-radius:4px; padding:4px; font-size:0.692em; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:5px;">
                             <i class="fa-solid fa-clock-rotate-left"></i> Reset Timeline
                         </button>
-                        <button id="rt-agent-world-purge-history" title="Deletes all World Progression reports and skeleton data for this campaign prefix and resets timer state for this chat" style="width:100%; background:rgba(234,67,53,0.14); border:1px solid rgba(234,67,53,0.35); color:rgba(234,67,53,0.9); border-radius:4px; padding:4px; font-size:0.692em; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:5px;">
+                        <button id="rt-agent-world-purge-history" title="Deletes all World Progression reports and skeleton data for this campaign prefix and resets timer state for this chat" style="width:100%; background:rgba(234,67,53,0.14); border:1px solid rgba(234,67,53,0.35); color:var(--rt-progression-danger-text, rgba(234,67,53,0.9)); border-radius:4px; padding:4px; font-size:0.692em; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; margin-top:5px;">
                             <i class="fa-solid fa-trash-can"></i> Purge World History for this Chat
                         </button>
                     </div>
