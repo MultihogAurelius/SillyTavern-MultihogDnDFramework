@@ -1,3 +1,16 @@
+## Standalone App and the Future
+Multihog is now available as its own app! Don't worry, it's still built upon SillyTavern and looks outwardly pretty much the same with a few new buttons.
+
+The fork integrates Multihog directly into the app as a primary runtime. It's a separate install/GitHub repo: https://github.com/MultihogAurelius/MultihogDnDFramework-Standalone
+
+This is a big deal because it means I'm no longer limited by SillyTavern's core - though I appreciate what the ST devs have made, obviously. There would be no Multihog without ST. 
+
+I've already made improvements to the core and will continue to make more so that it better serves Multihog. The most significant change is refactoring the storage layer to SQLite, which means that older saves can't silently overwrite newer campaign state (or settings) due to race conditions, which is always a risk with ST. Multihog is now the main program; SillyTavern is just what it happens to be on.
+
+I've also moved the Multihog lorebooks (as well as maps) out of the native Lorebook system. The native Lorebook system is still available, but Multihog links campaign data to stable chat IDs, so renaming a chat keeps its lorebooks and maps attached.
+
+**If you choose to move to the standalone version or give it a try, don't expect a bug-free experience for now. See it as some kind of an "early access" if anything.**
+
 # Multihog D&D Framework
 
 *A highly customizable and modular RPG platform/simulation engine for SillyTavern.*
