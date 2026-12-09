@@ -6,6 +6,27 @@ import { createChatCommitGuard } from '../../state/pass-affinity.js';
 import { setLocationMappingEnabled, LOCATION_MAPPING_SECTION_TAG } from '../../state/section-enabled.js';
 import { applyMapArchitectOpenerToUi, normalizeMapArchitectOpener, syncMapArchitectOpenerNestedVisibility } from '../../../map-architect-opener.js';
 
+const STANDALONE_ANNOUNCEMENT_HTML = `
+    <div class="rt-onboarding-announcement">
+        <h3 id="rt-onboarding-announcement-title">Multihog Standalone</h3>
+        <p>Multihog is now available as its own app! Don't worry, it's still built upon SillyTavern and looks outwardly pretty much the same with a few new buttons.</p>
+        <p>The fork integrates Multihog directly into the app as a primary runtime. It's a separate install/GitHub repo: <a href="https://github.com/MultihogAurelius/MultihogDnDFramework-Standalone" target="_blank" rel="noopener noreferrer">https://github.com/MultihogAurelius/MultihogDnDFramework-Standalone</a></p>
+        <p>This is a big deal because it means I'm no longer limited by SillyTavern's core - though I appreciate what the ST devs have made, obviously. There would be no Multihog without ST.</p>
+        <p>I've already made improvements to the core and will continue to make more so that it better serves Multihog. The most significant change is refactoring the storage layer to SQLite, which means that older saves can't silently overwrite newer campaign state (or settings) due to race conditions, which is always a risk with ST. Multihog is now the main program; SillyTavern is just what it happens to be on.</p>
+        <p>I've also moved the Multihog lorebooks (as well as maps) out of the native Lorebook system. The native Lorebook system is still available, but Multihog links campaign data to stable chat IDs, so renaming a chat keeps its lorebooks and maps attached.</p>
+        <p>If you choose to move to the standalone version or give it a try, don't expect a bug-free experience for now. See it as some kind of an "early access" if anything.</p>
+    </div>`;
+
+function showStandaloneAnnouncement() {
+    const ctx = SillyTavern.getContext();
+    return ctx.callGenericPopup(STANDALONE_ANNOUNCEMENT_HTML, ctx.POPUP_TYPE.TEXT, '', {
+        okButton: 'Close',
+        leftAlign: true,
+        allowVerticalScrolling: true,
+        onOpen: ({ dlg }) => dlg.setAttribute('aria-labelledby', 'rt-onboarding-announcement-title'),
+    });
+}
+
 export function bindRenderedCardEvents(el, memo, isDetachedContext = false, onRefresh = null) {
     const runtime = getRuntimeActions();
     const { applyPortraitData, autoApplySysprompt, bindCharacterCreationConnectionSettings, bindQuickStartEvents, blockToItems, buildCombatAndSkillScalingHint, buildNpcInstruction, buildOnboardingActiveBlocks, buildOnboardingTimeHint, buildOnboardingXpHint, buildStartingGearHint, createDetachedPanel, createOrSelectGameMasterCard, extractCharNameFromMemo, fileToDataUrl, generatePersonaBio, getCharacterCreationConnectionSettings, getPageSize, getSettings, handleCategorySettings, handleCharacterCreatorGenerate, handleRecolor, loadBenchedExpanded, loadCollapsed, loadDetached, loadPartyCompact, maybeCreateOnboardingPersona, openAdventureCompanion, openConnectionsModelsSettings, parseMemoBlocks, refreshAgentManifest, refreshNpcManifest, refreshRenderedView, registerDiceFunctionTool, removeArchivedQuest, resolveActivePersonaDescription, saveActiveTab, saveBenchedExpanded, saveCollapsed, saveDetached, savePartyCompact, saveSettings, scaleImageTo512Square, scheduleAutoApply, sendDirectPrompt, setInitialDateValue, setInitialTimeValue, setUse24hTime, setUseDdMmYyFormat, showCharacterRollPanel, showLorebookAgentDocumentation, showNarrativePacingExplanation, showPcImportPanel, showPersonaConfirmOverlay, showPortraitSettingsMenu, showQuestsHardcoreExplanation, showRngExplanation, showSettingsHelpPopup, syncOnboardingPersonaPrefsFromDom, syncOnboardingUI } = runtime;
@@ -15,6 +36,7 @@ export function bindRenderedCardEvents(el, memo, isDetachedContext = false, onRe
 
     bindQuickStartEvents(el);
     bindCharacterCreationConnectionSettings(el);
+    el.querySelector('.rt-onboarding-new-btn')?.addEventListener('click', showStandaloneAnnouncement);
 
     const characterConnectionShortcut = el.querySelector('#rt-open-character-creation-connection-settings');
     if (characterConnectionShortcut && !characterConnectionShortcut._bound) {
