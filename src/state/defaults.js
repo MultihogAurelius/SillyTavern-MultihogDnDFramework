@@ -194,6 +194,9 @@ export function buildDefaultSettings() {
         /** First-run API checklist. Dismissed overlay does not come back. */
         apiSetupGateSeen: false,
 
+        /** One-time Multihog Standalone announcement popup. */
+        standaloneAnnouncementSeen: false,
+
         customSysprompt: false,
 
         /** When true (default), snapshot Quick Prompt Main before the framework overwrites it and restore on tracker disable. */

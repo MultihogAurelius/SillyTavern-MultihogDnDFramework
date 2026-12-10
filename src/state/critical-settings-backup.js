@@ -18,6 +18,7 @@ export const CRITICAL_SETTINGS_BACKUP_FIELDS = [
     'lastSeenPromptDefaultsFingerprint',
     'lastSeenPromptDefaultsSnapshot',
     'autoResetPromptsOnUpdate',
+    'standaloneAnnouncementSeen',
 ];
 
 /**

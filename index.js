@@ -82,6 +82,7 @@ import {
     getSettingsOverlayRoot,
 } from './src/ui/settings-overlay.js';
 import { installApiSetupGate, showApiSetupGate, syncApiSetupGate } from './src/ui/api-setup-gate.js';
+import { getActiveStandaloneAnnouncementPromise, installStandaloneAnnouncement } from './src/ui/standalone-announcement.js';
 import { restoreEscapedCyoaChoiceMarkup } from './src/ui/panel/cyoa-markup.js';
 import { captureXpGainAnimationState, playXpGainAnimation } from './src/ui/panel/xp-gain-animation.js';
 import { captureBarChangeAnimationState, playBarChangeAnimations } from './src/ui/panel/bar-change-animation.js';
@@ -8300,7 +8301,9 @@ function organizeConnectionSettingsUI() {
             if (startupPersistenceReleaseScheduled) return;
             startupPersistenceReleaseScheduled = true;
             setTimeout(() => {
-                void openSettingsPersistenceGate().then(() => {
+                void openSettingsPersistenceGate().then(async () => {
+                    const announcementPromise = getActiveStandaloneAnnouncementPromise();
+                    if (announcementPromise) await announcementPromise;
                     if (typeof _runPromptDefaultsStartupAction === 'function') {
                         const action = _runPromptDefaultsStartupAction;
                         _runPromptDefaultsStartupAction = null;
@@ -13041,6 +13044,7 @@ RULES:
     // Add wand button to toggle panel visibility
     addWandButton();
     installApiSetupGate();
+    installStandaloneAnnouncement();
 
     function updateTrackerFontSize(size) {
         const panel = document.getElementById('rpg-tracker-panel');

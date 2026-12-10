@@ -2061,6 +2061,14 @@
     line-height: 1.5;
 }
 
+.rt-onboarding-announcement h3 {
+    margin-top: 0;
+}
+
+.rt-onboarding-announcement h4 {
+    margin: 1em 0 0.4em;
+}
+
 .rt-onboarding-announcement p {
     margin: 0.75em 0;
 }

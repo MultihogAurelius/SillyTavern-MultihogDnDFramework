@@ -1643,6 +1643,8 @@ export const CHAT_STATE_GLOBAL_UI_KEYS = [
     'agentPanelBgOverlayStrength',
     'dayNightCycleEnabled',
     'xpBarAtBottom',
+    'apiSetupGateSeen',
+    'standaloneAnnouncementSeen',
 ];
 
 /** Strip global UI keys from every chatStates partition (one-shot hygiene on load/save). */

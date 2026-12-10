@@ -7,6 +7,7 @@
 import { getSettings } from '../state/settings-ref.js';
 import { saveSettings } from '../app/runtime-bridge.js';
 import { GAME_MASTER_CARD_NAME, resolveNarratorCardName } from './game-master-card-lib.js';
+import { maybeShowStandaloneAnnouncement } from './standalone-announcement.js';
 
 export const CHAT_COMPLETION_API = 'openai';
 export const RECOMMENDED_OUTPUT_LENGTH = 100000;
@@ -337,6 +338,7 @@ function bindOverlayControls(overlay) {
     overlay.querySelector('#rt-api-setup-continue')?.addEventListener('click', () => {
         markGateSeen();
         overlay.remove();
+        maybeShowStandaloneAnnouncement();
     });
 }
 
