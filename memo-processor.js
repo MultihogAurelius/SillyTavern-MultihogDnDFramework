@@ -10,7 +10,7 @@
  */
 
 import { getSettings } from './state-manager.js';
-import { DEFAULT_STOCK_PROMPTS, resolveTimePromptKey } from './constants.js';
+import { DEFAULT_STOCK_PROMPTS, resolveStockModulePrompt, resolveTimePromptKey } from './constants.js';
 import {
     partitionResolvedCombatants,
     stripResolvedCombatantsFromMemo,
@@ -1777,7 +1777,8 @@ export function buildModulesInstructionText(settings) {
                 p = `${p}\n${COMBAT_SIDES_PROMPT_RULE}`;
             }
 
-            modulesText += `- [${key.toUpperCase()}]: ${p}\n`;
+            const modulePrompt = resolveStockModulePrompt(key, p);
+            modulesText += `- [${key.toUpperCase()}]: ${modulePrompt}\n`;
         }
     }
 

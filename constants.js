@@ -40,6 +40,15 @@ Upon LEVEL UP or equipment change (equipping/removing an offhand weapon), recalc
 /** How Combat-line Melee/Ranged totals are derived (used in stock prompts). */
 export const ATTACK_TOTAL_FORMULA_HINT = `ATTACK TOTALS: Melee Total Formula: Melee Total = BAB + STR modifier + Weapon enhancement bonus. Ranged Total Formula: Ranged Total = BAB + DEX modifier + Weapon enhancement bonus. The Melee and Ranged values on the Combat line are these totals (weapon enhancement = +1/+2/+3 from the equipped weapon; 0 if mundane). Finesse: melee attacks with finesse weapons (rapier, dagger, scimitar, etc.) use DEX modifier instead of STR when the wielder benefits. ${ATTACKS_PER_ROUND_STOCK_HINT}`;
 
+const COMBAT_INITIATIVE_RULE = 'Initiative/Turn Order: Directly beneath COMBAT ROUND, list all active combatants by name and roll in descending order, using Name (20) -> Name (14). List [PARTY] members only on this line. Remove combatants when defeated or when they leave, and insert reinforcements in descending order.';
+export function resolveStockModulePrompt(key, prompt = DEFAULT_STOCK_PROMPTS[key]) {
+    if (key !== 'combat' || /^\s*(?:-\s*)?Initiative\/Turn Order\s*:/im.test(prompt)) return prompt;
+    const combatPrompt = prompt
+        .replace('Never put any [PARTY] member in [COMBAT].', 'Never create stat blocks for [PARTY] members in [COMBAT].')
+        .replace('Do not put members of [PARTY] into [COMBAT]', 'Never create stat blocks for [PARTY] members in [COMBAT].');
+    return `${combatPrompt}\n- ${COMBAT_INITIATIVE_RULE}`;
+}
+
 export const DEFAULT_STOCK_PROMPTS = {
   character: `Main character's core stats. MECHANICS ONLY: Never include Identity, Background, Appearance, personality, biography, or other narrative/lore fields in [CHARACTER]. Use this format:
 [CHARACTER]

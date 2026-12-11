@@ -1,6 +1,6 @@
 import { getSettings, getNpcRelationshipMaxDefault, DEFAULT_NPC_SECTIONS, DEFAULT_PC_SECTIONS, recordDeletedCustomTags, clearDeletedCustomTagTombstones, removeChatSetupCatalogEntries, getChatSetupItemScope, setChatSetupItemScope, setChatSetupItemEnabled } from './state-manager.js';
 import { sendStateRequest } from './llm-client.js';
-import { BLOCK_ICONS, BLOCK_ORDER, DEFAULT_STOCK_PROMPTS, PAGE_SIZE, resolveTimePromptKey, resolveTimePromptDisplayTag } from './constants.js';
+import { BLOCK_ICONS, BLOCK_ORDER, DEFAULT_STOCK_PROMPTS, PAGE_SIZE, resolveStockModulePrompt, resolveTimePromptKey, resolveTimePromptDisplayTag } from './constants.js';
 import { escapeHtml } from './memo-processor.js';
 import { makeDraggable, makeResizableBR } from './ui-geometry.js';
 import { 
@@ -1473,7 +1473,7 @@ export function refreshOrderList() {
                 openPromptEditor(
                     tag,
                     `Edit Default [${displayTag}] Prompt`,
-                    s.stockPrompts[mod] || DEFAULT_STOCK_PROMPTS[mod],
+                    resolveStockModulePrompt(mod, s.stockPrompts[mod] || DEFAULT_STOCK_PROMPTS[mod]),
                     DEFAULT_STOCK_PROMPTS[mod],
                     (newVal) => {
                         s.stockPrompts[mod] = newVal;
@@ -1706,7 +1706,7 @@ function buildBenchedPartySubRow(s) {
         openPromptEditor(
             'BENCHED PARTY',
             'Edit Default [BENCHED PARTY] Prompt',
-            s.stockPrompts[modKey] || DEFAULT_STOCK_PROMPTS[modKey],
+            resolveStockModulePrompt(modKey, s.stockPrompts[modKey] || DEFAULT_STOCK_PROMPTS[modKey]),
             DEFAULT_STOCK_PROMPTS[modKey],
             (newVal) => {
                 s.stockPrompts[modKey] = newVal;

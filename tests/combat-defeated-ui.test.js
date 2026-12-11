@@ -224,6 +224,8 @@ Status: Dead
         settings.stockPrompts.combat = 'Group combatants under ENEMIES: and ALLIES:.';
         const migratedInstructions = buildModulesInstructionText(settings);
         expect(migratedInstructions).toContain('Group combatants under ENEMIES: and ALLIES:.');
+        expect(migratedInstructions).toContain('Initiative/Turn Order: Directly beneath COMBAT ROUND');
+        expect(settings.stockPrompts.combat).toBe('Group combatants under ENEMIES: and ALLIES:.');
         expect(migratedInstructions).toContain('COMBAT SIDES: Group combatants under ENEMIES: and NON-PARTY ALLIES: headers');
     });
 
