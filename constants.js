@@ -130,11 +130,14 @@ The ETA must always be an explicit timestamp, e.g. "Day 1, HH:MM", or "17/10/200
 ETA [BENCH] example: Status: Benched (08:08 AM, Day 1, separated to investigate the docks and meet back at Day 1, 12:10 AM)`,
   combat: `Active enemies and temporary allied NPCs in combat. Track the current COMBAT ROUND starting from 1. Decrement buff/debuff durations by 1 each round.
 
-Group combatants under ENEMIES: and NON-PARTY ALLIES: headers, with ENEMIES first. NON-PARTY ALLIES means exactly that: allied combatants who are NOT listed in [PARTY]. Never put any [PARTY] member in [COMBAT]. Always include both headers when non-party allies are present. If there are no non-party allies, include ENEMIES: only.
+Track turn order on a single Initiative/Turn Order: line directly beneath COMBAT ROUND X, sorted strictly highest-to-lowest (descending). Include [PARTY] members by name and roll on the Initiative/Turn Order: line ONLY — never create stat blocks for [PARTY] members under ENEMIES: or NON-PARTY ALLIES:.
+
+Group combatant stat blocks under ENEMIES: and NON-PARTY ALLIES: headers, with ENEMIES first. NON-PARTY ALLIES means exactly that: allied combatants who are NOT listed in [PARTY]. Always include both headers when non-party allies are present. If there are no non-party allies, include ENEMIES: only.
 
 Output fields in this exact order for every combatant. Choose MARTIAL or CASTER Att/def + Spells rules below — never mix styles on the same combatant.
 
 COMBAT ROUND X
+Initiative/Turn Order: CombatantA (20) -> CombatantB (14) -> PartyMember (9) -> CombatantC (4)
 ENEMIES:
 Name: current/max HP
 Att/def: (see MARTIAL or CASTER)
@@ -189,6 +192,7 @@ Other: Elite Tier, Dual-Wielder
 Status: Healthy
 
 Rules:
+- Initiative/Turn Order: When combat begins, record all active combatants (including [PARTY] members) on the Initiative/Turn Order: line in strict descending order (highest roll first). Do NOT put Initiative values inside Other:. When a combatant is defeated or leaves combat, remove them from the turn order. If reinforcements join mid-fight, insert them in descending order.
 - Pre-calculate Spell Atk, Spell DC, and weapon bonuses when the enemy is first declared; use listed values directly — do not invent or re-derive mid-fight.
 - Martial: weapon Attack is the primary threat. Never output Spells:.
 - Caster: Spell Atk for spell attack rolls; Spell DC for saving-throw spells. Backup weapon Attack should be weaker than Spell Atk. Output ONE Spells: line per level (Cantrips, then Level 1, etc.) and track avail/max slots as they are spent.
@@ -202,9 +206,9 @@ Rules:
   Boss: Attack +11–15 | Spell DC 23–28
   Legendary: Attack +16–20+ | Spell DC 28–33+
 - Firearms (new combatant damage — including enemies you invent when the GM didn't supply stats): ~2–3× typical D&D/PF firearm dice for lethality. Reasonable pistol baseline: 2d8+1 (not 1d8+2); rifle/shotgun higher. Attack bonuses stay normal — only damage scales. Never convert mid-fight.
-- DEFEATED COMBATANTS: Mark defeated enemies as Status: Defeated. Do not omit them from the memo.
+- DEFEATED COMBATANTS: Mark defeated enemies as Status: Defeated and remove them from the Initiative/Turn Order: line. Do not omit their stat block from the memo.
 
-You MUST output \`[COMBAT]END_COMBAT[/COMBAT]\` when the narrative ends combat. Do not put members of [PARTY] into [COMBAT]
+You MUST output \`[COMBAT]END_COMBAT[/COMBAT]\` when the narrative ends combat. Never put [PARTY] member stat blocks in [COMBAT] (list them on the Initiative/Turn Order: line only).
 
 SPELL AND ABILITY USE: track COMBAT spell slots and ability use accurately.`,
   inventory: `Items, loot, equipment, and wealth. You MAY create this section if loot is found and it doesn't currently exist.

@@ -36,6 +36,26 @@ describe('UI-only defeated combatants', () => {
         getSettings().combatDefeatedUi = [];
     });
 
+    it.each(['Initiative/Turn Order', 'INITIATIVE'])('renders %s between the round and combatants in memo order', label => {
+        const items = blockToItems('COMBAT', `COMBAT ROUND 2
+${label}: Aria & Co. (20) -> Guard (Veteran) (+14) → <Goblin> (-2) -> Unknown
+ENEMIES:
+Goblin: 6/12 HP`);
+
+        expect(items[0]).toContain('rt-combat-round');
+        expect(items[1]).toContain('Initiative/Turn Order:');
+        expect(items[1]).toContain('aria-label="Initiative order"');
+        const turns = Array.from(items[1].matchAll(/<li[^>]*><span[^>]*>(.*?)<\/span>(?: <span[^>]*>(.*?)<\/span>)?<\/li>/g));
+        expect(turns.map(([, name, score]) => [name, score])).toEqual([
+            ['Aria &amp; Co.', '20'],
+            ['Guard (Veteran)', '+14'],
+            ['&lt;Goblin&gt;', '-2'],
+            ['Unknown', undefined],
+        ]);
+        expect(items[2]).toContain('rt-combat-side-header--enemies');
+        expect(items[3]).toContain('rt-entity-name');
+    });
+
     it('requires an explicit resolved status rather than zero HP alone', () => {
         const result = partitionResolvedCombatants(`COMBAT ROUND 2
 Ghoul: 0/24 HP
@@ -199,7 +219,7 @@ Status: Dead
         expect(instructions).toContain(customCombatPrompt);
         expect(instructions).toContain('DEFEATED COMBATANTS: Mark defeated enemies as Status: Defeated. Do not omit them from the memo.');
         expect(instructions).toContain('COMBAT SIDES: Group combatants under ENEMIES: and NON-PARTY ALLIES: headers');
-        expect(instructions).toContain('Never put any [PARTY] member in [COMBAT].');
+        expect(instructions).toContain('List [PARTY] members only on the Initiative/Turn Order line.');
 
         settings.stockPrompts.combat = 'Group combatants under ENEMIES: and ALLIES:.';
         const migratedInstructions = buildModulesInstructionText(settings);

@@ -1492,6 +1492,21 @@ function formatValueToCurrency(totalCp, detectedCurrency) {
                         continue;
                     }
 
+                    const initiative = tag === 'COMBAT' ? line.match(/^initiative(?:\s*\/\s*turn order)?\s*:\s*(.+)$/i) : null;
+                    if (initiative) {
+                        const entries = initiative[1].split(/\s*(?:->|→)\s*/).filter(Boolean);
+                        const turns = entries.map(entry => {
+                            const roll = entry.match(/^(.+?)\s+\(([+-]?\d+)\)$/);
+                            const name = roll ? roll[1] : entry;
+                            const score = roll ? ` <span class="rt-unit-icon">${escapeHtml(roll[2])}</span>` : '';
+                            return `<li class="rt-unit-pill no-desc"><span class="rt-unit-name">${escapeHtmlWithColor(name)}</span>${score}</li>`;
+                        }).join('');
+                        results.push(`<div class="rt-combat-initiative"><span class="rt-entity-sub-label">Initiative/Turn Order:</span> <ol class="rt-units-container" role="list" aria-label="Initiative order">${turns}</ol></div>`);
+                        lastEntityIdx = -1;
+                        currentEntity = '';
+                        continue;
+                    }
+
                     // Optional combat-side headers. Headerless blocks continue to
                     // parse exactly as before, with combatants treated as enemies.
                     const combatSide = tag === 'COMBAT' ? parseCombatSideHeader(line) : null;

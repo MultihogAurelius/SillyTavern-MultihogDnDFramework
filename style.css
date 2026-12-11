@@ -3150,6 +3150,28 @@
     margin-bottom: 4px;
 }
 
+.rt-combat-initiative {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    padding: 3px 0;
+}
+
+.rt-combat-initiative ol {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rt-combat-initiative .rt-unit-pill {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: default;
+}
+
 .rt-combat-side-header {
     margin: 10px 0 4px;
     padding: 3px 7px;
