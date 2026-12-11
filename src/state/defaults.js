@@ -698,6 +698,7 @@ You may be asked to use Markers: ((PLS)), ((B)), ((XB)), ((BDG)), ((HGT)). These
             choiceAccentColor: '',
 
             mechColor: '#ffc966',
+            mechBgColor: '',
 
             mechBgOpacity: 0.14,
 

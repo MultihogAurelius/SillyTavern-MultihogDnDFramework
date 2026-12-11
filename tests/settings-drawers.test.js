@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
 const settingsMarkup = readFileSync(new URL('../settings.html', import.meta.url), 'utf8');
 
@@ -56,6 +57,43 @@ describe('General & Visuals settings', () => {
         expect(generalMarkup).toContain('<b>Map Appearance</b>');
         expect(generalMarkup).toContain('id="rpg_open_map_themes"');
         expect(generalMarkup).toContain('managed under Persistent Maps');
+    });
+
+    it('offers CYOA appearance in UI Appearance alongside the full CYOA settings', () => {
+        const appearanceStart = settingsMarkup.indexOf('<b>UI Appearance</b>');
+        const appearanceEnd = settingsMarkup.indexOf('<b>Portraits and Location Images</b>');
+        const appearanceMarkup = settingsMarkup.slice(appearanceStart, appearanceEnd);
+        expect(appearanceMarkup).toContain('id="rpg_cyoa_visual_settings_btn"');
+        expect(settingsMarkup).toContain('id="rpg_cyoa_settings_btn"');
+
+        const indexSource = readFileSync(new URL('../index.js', import.meta.url), 'utf8');
+        expect(indexSource).toContain("getElementById('rpg_cyoa_visual_settings_btn')?.addEventListener('click', () => showCyoaSettingsPopup({ visualsOnly: true }))");
+    });
+
+    it('refreshes the CYOA button preview using the selected color and opacity', () => {
+        const source = readFileSync(new URL('../index.js', import.meta.url), 'utf8');
+        const start = source.indexOf('        function refreshCyoaStylePreview(');
+        const end = source.indexOf('        function wireCyoaColorEditor(', start);
+        const swatch = { style: {} };
+        const controls = {
+            '#cyoa-style-preview': {},
+            '#cyoa-btn-color': { value: '#123456' },
+            '#cyoa-btn-opacity': { value: '50' },
+            '#cyoa-btn-opacity-label': {},
+            '#cyoa-btn-preview': swatch,
+        };
+        const dlg = {
+            querySelector: selector => controls[selector],
+            querySelectorAll: () => [],
+        };
+        runInNewContext(source.slice(start, end) + 'refreshCyoaStylePreview(dlg);', {
+            dlg,
+            readCyoaStyleFromDialog: () => ({ buttonColor: '#123456' }),
+            buildCyoaStylePreviewHtml: () => '<div>Preview</div>',
+        });
+
+        expect(swatch.style.background).toBe('#12345680');
+        expect(controls['#cyoa-btn-opacity-label'].textContent).toBe('50%');
     });
 
     it('places Connections & Models immediately after General & Visuals', () => {

@@ -52,6 +52,7 @@ describe('per-chat Control Room and tracker setup', () => {
             useEmojis: false,
             useButtonTags: true,
             buttonColor: '#123456',
+            mechBgColor: '#112233',
             mechBgOpacity: 0.42,
         };
 
@@ -61,6 +62,7 @@ describe('per-chat Control Room and tracker setup', () => {
         expect(chatA.cyoaConfig.useEmojis).toBe(false);
         expect(chatA.cyoaConfig.useButtonTags).toBe(true);
         expect(chatA.cyoaConfig.buttonColor).toBeUndefined();
+        expect(chatA.cyoaConfig.mechBgColor).toBeUndefined();
         expect(chatA.cyoaConfig.mechBgOpacity).toBeUndefined();
 
         settings.cyoaConfig.slots = [{ type: 'custom', text: 'Chat B choice' }];
@@ -68,6 +70,7 @@ describe('per-chat Control Room and tracker setup', () => {
         settings.cyoaConfig.useEmojis = true;
         settings.cyoaConfig.useButtonTags = false;
         settings.cyoaConfig.buttonColor = '#abcdef';
+        settings.cyoaConfig.mechBgColor = '#445566';
         settings.cyoaConfig.mechBgOpacity = 0.77;
         const chatB = snapshotChatSetup(settings);
 
@@ -77,6 +80,7 @@ describe('per-chat Control Room and tracker setup', () => {
         expect(settings.cyoaConfig.useEmojis).toBe(false);
         expect(settings.cyoaConfig.useButtonTags).toBe(true);
         expect(settings.cyoaConfig.buttonColor).toBe('#abcdef');
+        expect(settings.cyoaConfig.mechBgColor).toBe('#445566');
         expect(settings.cyoaConfig.mechBgOpacity).toBe(0.77);
 
         expect(applyChatSetup(settings, chatB)).toBe(true);

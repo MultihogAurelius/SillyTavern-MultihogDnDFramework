@@ -114,4 +114,44 @@ describe('settings overlay', () => {
         expect(style).toContain('.rt-so-search-hit');
         expect(style).toContain('rt-so-tab-has-match');
     });
+
+    it('aligns nested accordions flush across tabs and groups State Tracker actions cleanly', () => {
+        const nestedDrawerStart = style.indexOf('.rpg-tracker-settings .inline-drawer .inline-drawer {');
+        const nestedDrawerEnd = style.indexOf('}', nestedDrawerStart);
+        const nestedDrawerRule = style.slice(nestedDrawerStart, nestedDrawerEnd);
+
+        expect(nestedDrawerRule).toContain('margin-left: 0;');
+        expect(nestedDrawerRule).toContain('margin-right: 0;');
+        expect(nestedDrawerRule).toContain('width: 100%;');
+        expect(nestedDrawerRule).not.toContain('margin-left: 12px');
+
+        expect(style).toContain('.rt-settings-overlay .rt-so-panel .menu_button:not(.rt-tag-library-button)');
+        expect(style).toContain('display: inline-flex;');
+        expect(style).toContain('gap: 6px;');
+
+        const manualIdx = settingsMarkup.indexOf('id="rpg_tracker_add_custom_field"');
+        const aiIdx = settingsMarkup.indexOf('id="rpg_tracker_add_custom_field_ai"');
+        const exportIdx = settingsMarkup.indexOf('id="rpg_tracker_export_all_modules"');
+        const importIdx = settingsMarkup.indexOf('id="rpg_tracker_import_modules"');
+        const resetIdx = settingsMarkup.indexOf('id="rpg_tracker_btn_reset_all_prompts"');
+        const clearIdx = settingsMarkup.indexOf('id="rpg_tracker_delete_all_custom_modules"');
+        const tagLibIdx = settingsMarkup.indexOf('id="rt_btn_tag_library"');
+        const dispGroupsIdx = settingsMarkup.indexOf('id="rpg_tracker_manage_display_groups"');
+
+        expect(manualIdx).toBeLessThan(aiIdx);
+        expect(aiIdx).toBeLessThan(exportIdx);
+        expect(exportIdx).toBeLessThan(importIdx);
+        expect(importIdx).toBeLessThan(resetIdx);
+        expect(resetIdx).toBeLessThan(clearIdx);
+        expect(clearIdx).toBeLessThan(tagLibIdx);
+        expect(tagLibIdx).toBeLessThan(dispGroupsIdx);
+
+        expect(settingsMarkup.slice(exportIdx - 200, clearIdx + 120)).toContain('class="rt-st-btn-grid-4"');
+        const utilityRow = settingsMarkup.slice(tagLibIdx - 160, dispGroupsIdx + 760);
+        expect(utilityRow).toContain('class="rt-tracker-utility-row"');
+        expect(utilityRow).toContain('Live previews and tag colors');
+        expect(utilityRow.match(/rt-tag-library-open/g)).toHaveLength(2);
+        expect(style).toContain('.rt-tag-library-modal.rt-theme-light');
+        expect(indexSource).toContain('class="rt-tag-library-preview-code"');
+    });
 });

@@ -229,6 +229,10 @@
                             </span>
                             <button type="button" id="rpg_open_map_themes" class="menu_button interactable rt-settings-shortcut-button"><i class="fa-solid fa-map"></i> Map Themes</button>
                         </div>
+                        <div class="rt-connection-shortcut" style="margin-top:8px;">
+                            <span><b>CYOA Appearance</b></span>
+                            <button type="button" id="rpg_cyoa_visual_settings_btn" class="menu_button interactable rt-settings-shortcut-button"><i class="fa-solid fa-palette"></i> Edit Appearance</button>
+                        </div>
                             </div>
                         </div>
                     </div>
@@ -924,213 +928,227 @@
                     <b>State Tracker & Modules</b>
                     <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
                 </div>
-                <div class="inline-drawer-content">
-                    <label class="checkbox_label" style="margin-bottom: 8px;">
-                        <input id="rpg_tracker_enabled" type="checkbox" />
-                        <span>Enable Multihog Framework</span>
-                        <i class="fa-solid fa-circle-question interactable"
-                            title="Master power for the whole extension (same as the ⏻ button on the panel). When on (and Custom Sysprompt Mode is off), the framework system prompt is written to Quick Prompt Main — your previous Main is backed up first and restored when you power off. Powering off also stops all Multihog injection (State Tracker, CYOA, pacing, Lorebook Agent, maps) and aborts in-flight agent runs. The separate Lorebook Agent checkbox below is only a preference used while this is on."></i>
-                    </label>
+                <div class="inline-drawer-content rt-st-content">
+                    <div class="rt-st-group rt-st-top-group">
+                        <label class="checkbox_label">
+                            <input id="rpg_tracker_enabled" type="checkbox" />
+                            <span>Enable Multihog Framework</span>
+                            <i class="fa-solid fa-circle-question interactable"
+                                title="Master power for the whole extension (same as the ⏻ button on the panel). When on (and Custom Sysprompt Mode is off), the framework system prompt is written to Quick Prompt Main — your previous Main is backed up first and restored when you power off. Powering off also stops all Multihog injection (State Tracker, CYOA, pacing, Lorebook Agent, maps) and aborts in-flight agent runs. The separate Lorebook Agent checkbox below is only a preference used while this is on."></i>
+                        </label>
 
-                    <label class="checkbox_label" style="margin-bottom: 8px;" title="Forces the State Model to output the COMPLETE, verified state for every enabled module on every pass, instead of only the changed sections. Trades tokens/latency for reliability — recommended for weaker/local models that struggle to keep delta-tracked state consistent. While enabled, the Core Prompt and User Prompt Suffix (further below) are temporarily replaced by built-in Full Review versions; your custom edits are preserved and restored when you turn this off.">
-                        <input id="rpg_tracker_full_review_mode" type="checkbox" />
-                        <span>Full Review Mode</span>
-                        <span style="opacity:0.55; font-size:0.88em;">(recommended for weaker/local models)</span>
-                        <i class="fa-solid fa-circle-question interactable" style="font-size: 0.85em; opacity: 0.7; margin-left: 4px;" title="Forces a complete state dump for every enabled module every pass instead of a delta ('only changed sections') update. Costs more tokens per pass but is far more reliable for models that struggle with delta tracking. Overrides the Core Prompt and User Prompt Suffix while active — your custom text is preserved and restored when disabled."></i>
-                    </label>
-                    <div id="rpg_tracker_full_review_note" style="display:none; font-size:0.85em; opacity:0.85; padding:6px 8px; border:1px solid rgba(255,221,136,0.3); border-radius:6px; background:rgba(255,221,136,0.06); margin-bottom:8px;">
-                        Full Review Mode is active — the Core Prompt and User Prompt Suffix boxes (further below) show the built-in Full Review versions being used. Your custom versions are saved and will reappear if you disable this.
-                    </div>
-
-                    <div class="inline-drawer">
-                        <div class="inline-drawer-toggle inline-drawer-header rt-centered-drawer-header">
-                            <b>Connection Settings</b>
-                            <div class="inline-drawer-icon fa-solid fa-circle-down down"></div>
+                        <label class="checkbox_label" title="Forces the State Model to output the COMPLETE, verified state for every enabled module on every pass, instead of only the changed sections. Trades tokens/latency for reliability — recommended for weaker/local models that struggle to keep delta-tracked state consistent. While enabled, the Core Prompt and User Prompt Suffix (further below) are temporarily replaced by built-in Full Review versions; your custom edits are preserved and restored when you turn this off.">
+                            <input id="rpg_tracker_full_review_mode" type="checkbox" />
+                            <span>Full Review Mode</span>
+                            <span style="opacity:0.55; font-size:0.88em;">(recommended for weaker/local models)</span>
+                            <i class="fa-solid fa-circle-question interactable" style="font-size: 0.85em; opacity: 0.7; margin-left: 4px;" title="Forces a complete state dump for every enabled module every pass instead of a delta ('only changed sections') update. Costs more tokens per pass but is far more reliable for models that struggle with delta tracking. Overrides the Core Prompt and User Prompt Suffix while active — your custom text is preserved and restored when disabled."></i>
+                        </label>
+                        <div id="rpg_tracker_full_review_note" style="display:none; font-size:0.85em; opacity:0.85; padding:6px 8px; border:1px solid rgba(255,221,136,0.3); border-radius:6px; background:rgba(255,221,136,0.06);">
+                            Full Review Mode is active — the Core Prompt and User Prompt Suffix boxes (further below) show the built-in Full Review versions being used. Your custom versions are saved and will reappear if you disable this.
                         </div>
-                        <div class="inline-drawer-content">
-                            <div class="flex-container flexFlowColumn gap-1">
-                                <label>Connection Source</label>
-                                <select id="rpg_tracker_connection_source" class="text_pole">
-                                    <option value="default">Main API</option>
-                                    <option value="profile">Profile</option>
-                                    <option value="ollama">Ollama</option>
-                                    <option value="openai">OpenAI</option>
-                                </select>
-                                <div id="rpg_tracker_profile_group" style="display: none;">
-                                    <select id="rpg_tracker_connection_profile" class="text_pole"></select>
-                                </div>
-                                <div id="rpg_tracker_ollama_group" style="display: none;">
-                                    <input id="rpg_tracker_ollama_url" type="text" class="text_pole" placeholder="URL" />
-                                    <div class="flex-container gap-1">
-                                        <select id="rpg_tracker_ollama_model" class="text_pole" style="flex: 1;"></select>
-                                        <button id="rpg_tracker_ollama_refresh" class="menu_button interactable"><i class="fa-solid fa-arrows-rotate"></i></button>
-                                    </div>
-                                </div>
-                                <div id="rpg_tracker_openai_group" style="display: none;">
-                                    <input id="rpg_tracker_openai_url" type="text" class="text_pole" placeholder="URL" />
-                                    <input id="rpg_tracker_openai_key" type="password" class="text_pole" placeholder="Key" />
-                                    <div class="flex-container gap-1">
-                                        <select id="rpg_tracker_openai_model" class="text_pole" style="flex: 1;"></select>
-                                        <button id="rpg_tracker_openai_refresh" class="menu_button interactable"><i class="fa-solid fa-arrows-rotate"></i></button>
-                                    </div>
-                                    <input id="rpg_tracker_openai_model_manual" type="text" class="text_pole" placeholder="Manual Model Name" />
-                                </div>
-                                <label>Preset</label>
-                                <select id="rpg_tracker_completion_preset" class="text_pole"></select>
 
+                        <div class="inline-drawer">
+                            <div class="inline-drawer-toggle inline-drawer-header rt-centered-drawer-header">
+                                <b>Connection Settings</b>
+                                <div class="inline-drawer-icon fa-solid fa-circle-down down"></div>
                             </div>
-                        </div>
-                    </div>
-
-                    <div class="inline-drawer" style="margin-bottom: 8px; margin-top: 8px;">
-                        <div class="inline-drawer-toggle inline-drawer-header" style="font-size: 0.88em;">
-                            <i class="fa-solid fa-sack-dollar" style="margin-right: 6px; opacity: 0.6;"></i>
-                            <b>Inventory</b>
-                            <div class="inline-drawer-icon fa-solid fa-circle-chevron-down"></div>
-                        </div>
-                        <div class="inline-drawer-content">
-                            <div id="rpg_inventory_config_block" class="flex-container flexFlowColumn gap-1">
-                                <label class="checkbox_label">
-                                    <input id="rpg_tracker_show_total_value" type="checkbox" />
-                                    <span>Show Total Inventory Value</span>
-                                    <i class="fa-solid fa-circle-question interactable" title="When enabled, displays the calculated total value of all items in the inventory header bar."></i>
-                                </label>
-                                <div style="display: flex; align-items: center; gap: 8px; padding-left: 4px;">
-                                    <label style="font-size: 0.82em; opacity: 0.75; white-space: nowrap;">Item Worth
-                                        <i class="fa-solid fa-circle-question interactable" title="Controls how item worth values (e.g. ~120 GP) are shown in Inventory. Hover: stripped from display, shown as a tooltip on hover. Display: shown as an inline coin badge next to the item. Bare currency items (e.g. '45 GP') always render as a coin badge regardless of this setting."></i>
-                                    </label>
-                                    <select id="rpg_tracker_inventory_worth_mode" class="text_pole" style="font-size: 0.82em; padding: 2px 4px; height: 24px; flex: 1;">
-                                        <option value="hover">Hover (tooltip only)</option>
-                                        <option value="display">Display (inline badge)</option>
+                            <div class="inline-drawer-content">
+                                <div class="flex-container flexFlowColumn gap-1">
+                                    <label>Connection Source</label>
+                                    <select id="rpg_tracker_connection_source" class="text_pole">
+                                        <option value="default">Main API</option>
+                                        <option value="profile">Profile</option>
+                                        <option value="ollama">Ollama</option>
+                                        <option value="openai">OpenAI</option>
                                     </select>
+                                    <div id="rpg_tracker_profile_group" style="display: none;">
+                                        <select id="rpg_tracker_connection_profile" class="text_pole"></select>
+                                    </div>
+                                    <div id="rpg_tracker_ollama_group" style="display: none;">
+                                        <input id="rpg_tracker_ollama_url" type="text" class="text_pole" placeholder="URL" />
+                                        <div class="flex-container gap-1">
+                                            <select id="rpg_tracker_ollama_model" class="text_pole" style="flex: 1;"></select>
+                                            <button id="rpg_tracker_ollama_refresh" class="menu_button interactable"><i class="fa-solid fa-arrows-rotate"></i></button>
+                                        </div>
+                                    </div>
+                                    <div id="rpg_tracker_openai_group" style="display: none;">
+                                        <input id="rpg_tracker_openai_url" type="text" class="text_pole" placeholder="URL" />
+                                        <input id="rpg_tracker_openai_key" type="password" class="text_pole" placeholder="Key" />
+                                        <div class="flex-container gap-1">
+                                            <select id="rpg_tracker_openai_model" class="text_pole" style="flex: 1;"></select>
+                                            <button id="rpg_tracker_openai_refresh" class="menu_button interactable"><i class="fa-solid fa-arrows-rotate"></i></button>
+                                        </div>
+                                        <input id="rpg_tracker_openai_model_manual" type="text" class="text_pole" placeholder="Manual Model Name" />
+                                    </div>
+                                    <label>Preset</label>
+                                    <select id="rpg_tracker_completion_preset" class="text_pole"></select>
+
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="inline-drawer" style="margin-top: 4px;">
-                        <div class="inline-drawer-toggle inline-drawer-header rt-centered-drawer-header">
-                            <b>Combat API Override</b>
-                            <div class="inline-drawer-icon fa-solid fa-circle-chevron-down"></div>
+                    <div class="rt-st-group rt-st-accordion-stack">
+                        <div class="inline-drawer">
+                            <div class="inline-drawer-toggle inline-drawer-header" style="font-size: 0.88em;">
+                                <i class="fa-solid fa-sack-dollar" style="margin-right: 6px; opacity: 0.6;"></i>
+                                <b>Inventory</b>
+                                <div class="inline-drawer-icon fa-solid fa-circle-chevron-down"></div>
+                            </div>
+                            <div class="inline-drawer-content">
+                                <div id="rpg_inventory_config_block" class="flex-container flexFlowColumn gap-1">
+                                    <label class="checkbox_label">
+                                        <input id="rpg_tracker_show_total_value" type="checkbox" />
+                                        <span>Show Total Inventory Value</span>
+                                        <i class="fa-solid fa-circle-question interactable" title="When enabled, displays the calculated total value of all items in the inventory header bar."></i>
+                                    </label>
+                                    <div style="display: flex; align-items: center; gap: 8px; padding-left: 4px;">
+                                        <label style="font-size: 0.82em; opacity: 0.75; white-space: nowrap;">Item Worth
+                                            <i class="fa-solid fa-circle-question interactable" title="Controls how item worth values (e.g. ~120 GP) are shown in Inventory. Hover: stripped from display, shown as a tooltip on hover. Display: shown as an inline coin badge next to the item. Bare currency items (e.g. '45 GP') always render as a coin badge regardless of this setting."></i>
+                                        </label>
+                                        <select id="rpg_tracker_inventory_worth_mode" class="text_pole" style="font-size: 0.82em; padding: 2px 4px; height: 24px; flex: 1;">
+                                            <option value="hover">Hover (tooltip only)</option>
+                                            <option value="display">Display (inline badge)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="inline-drawer-content">
-                            <div id="rpg_combat_profile_config_block" class="flex-container flexFlowColumn gap-1">
-                                <small style="display: block; font-size: 0.72em; opacity: 0.55; line-height: 1.35; margin-bottom: 4px;">Overrides SillyTavern's <b>main</b> chat API during combat — not the State Extractor connection above.</small>
-                                <label class="checkbox_label">
-                                    <input id="rpg_tracker_combat_profile_auto_switch" type="checkbox" />
-                                    <span>Auto-Switch Main Profile During Combat</span>
-                                    <i class="fa-solid fa-circle-question interactable"
-                                        title="When [COMBAT] is active in the State Tracker, automatically switch SillyTavern's main Connection Profile to the one selected below. Restores your previous profile when combat ends ([COMBAT]END_COMBAT[/COMBAT] or block removed)."></i>
-                                </label>
-                                <div id="rpg_combat_profile_group" style="padding-left: 4px; display: none;">
-                                    <label style="font-size: 0.82em; opacity: 0.75; display: block; margin-bottom: 3px;">Combat Connection Profile</label>
-                                    <select id="rpg_combat_connection_profile" class="text_pole" style="font-size: 0.85em;"></select>
-                                    <label style="font-size: 0.82em; opacity: 0.75; display: block; margin-top: 6px; margin-bottom: 3px;">Combat Chat Completion Preset</label>
-                                    <select id="rpg_combat_completion_preset" class="text_pole" style="font-size: 0.85em;"></select>
+
+                        <div class="inline-drawer">
+                            <div class="inline-drawer-toggle inline-drawer-header rt-centered-drawer-header">
+                                <b>Combat API Override</b>
+                                <div class="inline-drawer-icon fa-solid fa-circle-chevron-down"></div>
+                            </div>
+                            <div class="inline-drawer-content">
+                                <div id="rpg_combat_profile_config_block" class="flex-container flexFlowColumn gap-1">
+                                    <small style="display: block; font-size: 0.72em; opacity: 0.55; line-height: 1.35; margin-bottom: 4px;">Overrides SillyTavern's <b>main</b> chat API during combat — not the State Extractor connection above.</small>
+                                    <label class="checkbox_label">
+                                        <input id="rpg_tracker_combat_profile_auto_switch" type="checkbox" />
+                                        <span>Auto-Switch Main Profile During Combat</span>
+                                        <i class="fa-solid fa-circle-question interactable"
+                                            title="When [COMBAT] is active in the State Tracker, automatically switch SillyTavern's main Connection Profile to the one selected below. Restores your previous profile when combat ends ([COMBAT]END_COMBAT[/COMBAT] or block removed)."></i>
+                                    </label>
+                                    <div id="rpg_combat_profile_group" style="padding-left: 4px; display: none;">
+                                        <label style="font-size: 0.82em; opacity: 0.75; display: block; margin-bottom: 3px;">Combat Connection Profile</label>
+                                        <select id="rpg_combat_connection_profile" class="text_pole" style="font-size: 0.85em;"></select>
+                                        <label style="font-size: 0.82em; opacity: 0.75; display: block; margin-top: 6px; margin-bottom: 3px;">Combat Chat Completion Preset</label>
+                                        <select id="rpg_combat_completion_preset" class="text_pole" style="font-size: 0.85em;"></select>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <hr>
-                    <b>Context & Lorebooks</b>
-                    <label class="checkbox_label">
-                        <input id="rpg_tracker_ctx_worldinfo" type="checkbox" />
-                        <span>Inject Lorebooks</span>
-                    </label>
-                    <div id="rpg_tracker_lorebook_filter_group" style="display: none; max-height: 120px; overflow-y: auto; border: 1px solid rgba(255,255,255,0.1); padding: 5px;">
-                        <div id="rpg_tracker_lorebook_list"></div>
+                    <hr class="rt-st-divider">
+                    <div class="rt-st-group">
+                        <b>Context & Lorebooks</b>
+                        <label class="checkbox_label">
+                            <input id="rpg_tracker_ctx_worldinfo" type="checkbox" />
+                            <span>Inject Lorebooks</span>
+                        </label>
+                        <div id="rpg_tracker_lorebook_filter_group" style="display: none; max-height: 120px; overflow-y: auto; border: 1px solid rgba(255,255,255,0.1); padding: 5px;">
+                            <div id="rpg_tracker_lorebook_list"></div>
+                        </div>
                     </div>
 
-                    <hr>
-                    <b>Modules & Order</b>
-                    <div id="rpg_tracker_order_list" class="flex-container flexFlowColumn gap-1"></div>
-                    <div class="flex-container gap-1" style="margin-top: 5px;">
-                        <button id="rpg_tracker_add_custom_field" class="menu_button interactable" style="flex: 1;"><i class="fa-solid fa-plus"></i> Add Custom (Manual)</button>
-                        <button id="rpg_tracker_add_custom_field_ai" class="menu_button interactable" style="flex: 1; background: rgba(180, 100, 255, 0.15); border-color: rgba(180, 100, 255, 0.4);"><i class="fa-solid fa-wand-magic-sparkles"></i> Add Custom (AI)</button>
+                    <hr class="rt-st-divider">
+                    <div class="rt-st-group">
+                        <b>Modules & Order</b>
+                        <div id="rpg_tracker_order_list" class="flex-container flexFlowColumn gap-1"></div>
+                        <div class="rt-st-btn-grid-2">
+                            <button id="rpg_tracker_add_custom_field" class="menu_button interactable"><i class="fa-solid fa-plus"></i> Add Custom (Manual)</button>
+                            <button id="rpg_tracker_add_custom_field_ai" class="menu_button interactable" style="background: rgba(180, 100, 255, 0.15); border-color: rgba(180, 100, 255, 0.4);"><i class="fa-solid fa-wand-magic-sparkles"></i> Add Custom (AI)</button>
+                        </div>
+                        <div class="rt-st-btn-grid-4">
+                            <button id="rpg_tracker_export_all_modules" class="menu_button interactable rt-st-secondary-btn">Export</button>
+                            <button id="rpg_tracker_import_modules" class="menu_button interactable rt-st-secondary-btn">Import</button>
+                            <button id="rpg_tracker_btn_reset_all_prompts" class="menu_button interactable rt-st-secondary-btn"><i class="fa-solid fa-arrow-rotate-left"></i> Reset Stock Modules</button>
+                            <button id="rpg_tracker_delete_all_custom_modules" class="menu_button interactable rt-st-secondary-btn" style="color: #ff5555;">Clear All</button>
+                        </div>
                     </div>
-                    <div class="flex-container gap-1" style="margin-top: 6px;">
-                        <button id="rpg_tracker_export_all_modules" class="menu_button interactable" style="flex: 1; font-size: 11px;">Export</button>
-                        <button id="rpg_tracker_import_modules" class="menu_button interactable" style="flex: 1; font-size: 11px;">Import</button>
-                        <button id="rpg_tracker_delete_all_custom_modules" class="menu_button interactable" style="flex: 1; font-size: 11px; color: #ff5555;">Clear All</button>
-                    </div>
-                    <button id="rpg_tracker_btn_reset_all_prompts" class="menu_button interactable" style="width: 100%; margin-top: 4px; font-size: 11px;"><i class="fa-solid fa-arrow-rotate-left"></i> Reset Stock Modules</button>
-                    <div class="flex-container gap-1" style="margin-top: 0;">
-                        <button id="rt_btn_tag_library" class="menu_button interactable rt-tag-library-button" aria-label="Open Rendering Tags Library">
+
+                    <hr class="rt-st-divider">
+                    <div class="rt-tracker-utility-row">
+                        <button id="rt_btn_tag_library" type="button" class="menu_button interactable rt-tag-library-button" aria-label="Open Rendering Tags Library">
                             <span class="rt-tag-library-icon" aria-hidden="true"><i class="fa-solid fa-swatchbook"></i></span>
-                            <span class="rt-tag-library-copy"><span>Rendering Tags Library</span><small>Live previews · color alchemy</small></span>
-                            <span class="rt-tag-library-sparkle" aria-hidden="true">✦</span>
+                            <span class="rt-tag-library-copy"><span>Rendering Tags Library</span><small>Live previews and tag colors</small></span>
+                            <i class="fa-solid fa-up-right-from-square rt-tag-library-open" aria-hidden="true"></i>
+                        </button>
+                        <button id="rpg_tracker_manage_display_groups" type="button" class="menu_button interactable rt-tag-library-button" aria-label="Open Display Groups manager" title="Configure global, display-only module bundles. This never changes prompts, memo blocks, activation, scope, or Wizard Game Systems.">
+                            <span class="rt-tag-library-icon" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
+                            <span class="rt-tag-library-copy"><span>Display Groups</span><small>Shared display-only headers</small></span>
+                            <i class="fa-solid fa-up-right-from-square rt-tag-library-open" aria-hidden="true"></i>
                         </button>
                     </div>
-                    <button id="rpg_tracker_manage_display_groups" class="menu_button interactable rt-tag-library-button" aria-label="Open Display Groups manager" title="Configure global, display-only module bundles. This never changes prompts, memo blocks, activation, scope, or Wizard Game Systems.">
-                        <span class="rt-tag-library-icon" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
-                        <span class="rt-tag-library-copy"><span>Display Groups</span><small>Shared display-only headers</small></span>
-                        <span class="rt-tag-library-sparkle" aria-hidden="true">&#10022;</span>
-                    </button>
 
-                    <hr>
-                    <b>Scenario Profiles</b>
-                    <select id="rpg_tracker_profile_select" class="text_pole"></select>
-                    <div class="flex-container gap-1" style="margin-top: 4px;">
-                        <button id="rpg_tracker_profile_save" class="menu_button interactable" style="flex: 1;">Save</button>
-                        <button id="rpg_tracker_profile_save_as" class="menu_button interactable" style="flex: 1;">Save As</button>
-                        <button id="rpg_tracker_profile_load" class="menu_button interactable" style="flex: 1;">Load</button>
-                        <button id="rpg_tracker_profile_delete" class="menu_button interactable" style="flex: 1; color: #ff5555;" title="Delete selected profile">Delete</button>
+                    <hr class="rt-st-divider">
+                    <div class="rt-st-group">
+                        <b>Scenario Profiles</b>
+                        <select id="rpg_tracker_profile_select" class="text_pole"></select>
+                        <div class="rt-st-btn-grid-4">
+                            <button id="rpg_tracker_profile_save" class="menu_button interactable rt-st-secondary-btn">Save</button>
+                            <button id="rpg_tracker_profile_save_as" class="menu_button interactable rt-st-secondary-btn">Save As</button>
+                            <button id="rpg_tracker_profile_load" class="menu_button interactable rt-st-secondary-btn">Load</button>
+                            <button id="rpg_tracker_profile_delete" class="menu_button interactable rt-st-secondary-btn" style="color: #ff5555;" title="Delete selected profile">Delete</button>
+                        </div>
                     </div>
 
-                    <hr>
-                    <div class="inline-drawer">
-                        <div class="inline-drawer-toggle inline-drawer-header rt-centered-drawer-header">
-                            <b>Core Prompt</b>
-                            <div class="inline-drawer-icon fa-solid fa-circle-down down"></div>
-                        </div>
-                        <div class="inline-drawer-content">
-                            <div class="flex-container flexFlowColumn gap-1">
-                                <textarea id="rpg_tracker_core_prompt" class="text_pole autoSetHeight" rows="4"></textarea>
-                                <b style="margin-top: 8px; display: inline-block; font-size: 0.85em; opacity: 0.85;">User Prompt Suffix</b>
-                                <textarea id="rpg_tracker_user_prompt_suffix" class="text_pole autoSetHeight" rows="2"></textarea>
-                                <button id="rpg_tracker_btn_reset_prompt" class="menu_button interactable" style="width: 100%; margin-top: 4px; font-size: 11px;"><i class="fa-solid fa-arrow-rotate-left"></i> Reset Core Prompt</button>
+                    <hr class="rt-st-divider">
+                    <div class="rt-st-group rt-st-accordion-stack">
+                        <div class="inline-drawer">
+                            <div class="inline-drawer-toggle inline-drawer-header rt-centered-drawer-header">
+                                <b>Core Prompt</b>
+                                <div class="inline-drawer-icon fa-solid fa-circle-down down"></div>
+                            </div>
+                            <div class="inline-drawer-content">
+                                <div class="flex-container flexFlowColumn gap-1">
+                                    <textarea id="rpg_tracker_core_prompt" class="text_pole rt-tracker-prompt-field" rows="8"></textarea>
+                                    <b style="margin-top: 8px; display: inline-block; font-size: 0.85em; opacity: 0.85;">User Prompt Suffix</b>
+                                    <textarea id="rpg_tracker_user_prompt_suffix" class="text_pole rt-tracker-prompt-field" rows="3"></textarea>
+                                    <button id="rpg_tracker_btn_reset_prompt" class="menu_button interactable" style="width: 100%; margin-top: 4px; font-size: 11px;"><i class="fa-solid fa-arrow-rotate-left"></i> Reset Core Prompt</button>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="inline-drawer" style="margin-top: 8px;">
-                        <div class="inline-drawer-toggle inline-drawer-header">
-                            <i class="fa-solid fa-sliders" style="margin-right:6px;opacity:.7;"></i>
-                            <b>Advanced Options</b>
-                            <div class="inline-drawer-icon fa-solid fa-circle-chevron-down"></div>
-                        </div>
-                        <div class="inline-drawer-content">
-                            <div class="flex-container flexFlowColumn gap-1">
-                        <label>Message Lookback</label>
-                        <label class="checkbox_label" title="When enabled, the State Tracker always reads from the last user message through to the latest AI response — capturing all tool calls and multi-part replies in a single turn. This is the recommended setting.">
-                            <input id="rpg_tracker_lookback_since_last_user" type="checkbox" checked />
-                            Since last user message <span style="opacity:0.55; font-size:0.88em;">(recommended)</span>
-                        </label>
-                        <div id="rpg_tracker_lookback_numeric_row" style="transition: opacity 0.2s; opacity: 0.35; pointer-events: none;">
-                            <label style="margin-top: 4px;">Fixed turn count</label>
-                            <input id="rpg_tracker_lookback_messages" type="text" inputmode="numeric" pattern="[0-9]*" class="text_pole" value="2" title="Number of recent messages to include when 'Since last user message' is disabled." />
-                        </div>
-                        <label>History Context (States)</label>
-                        <input id="rpg_tracker_history_count" type="text" inputmode="numeric" pattern="[0-9]*" class="text_pole" value="1" />
-                        <label>Full Audit Max Tokens</label>
-                        <input id="rpg_tracker_full_audit_max_tokens" type="text" inputmode="numeric" pattern="[0-9]*" class="text_pole" value="32000" title="Max context tokens for Full Audit chunking fallback." />
-                        <label>Run Every N Messages
-                            <i class="fa-solid fa-circle-question interactable" style="font-size: 0.85em; opacity: 0.7; margin-left: 4px;" title="How often the State Tracker runs. Set to 1 to run every message, 2 to run every other message, etc. Useful for reducing API costs."></i>
-                        </label>
-                        <input id="rpg_tracker_state_run_every" type="text" inputmode="numeric" pattern="[0-9]*" class="text_pole" value="1" title="Run the State Tracker every N messages. 1 = every message." />
-                        
-                        <div style="margin-top: 15px; margin-bottom: 5px;">
-                            <label style="margin-bottom: 4px;">Playable Character Formatting
-                                <i class="fa-solid fa-circle-question interactable" style="font-size: 0.85em; opacity: 0.7; margin-left: 4px;" title="Customize the persona sections for Player Characters (e.g. Appearance, Personality, Strengths). These fields will be used when generating new characters or importing existing cards."></i>
+                        <div class="inline-drawer">
+                            <div class="inline-drawer-toggle inline-drawer-header">
+                                <i class="fa-solid fa-sliders" style="margin-right:6px;opacity:.7;"></i>
+                                <b>Advanced Options</b>
+                                <div class="inline-drawer-icon fa-solid fa-circle-chevron-down"></div>
+                            </div>
+                            <div class="inline-drawer-content">
+                                <div class="flex-container flexFlowColumn gap-1">
+                            <label>Message Lookback</label>
+                            <label class="checkbox_label" title="When enabled, the State Tracker always reads from the last user message through to the latest AI response — capturing all tool calls and multi-part replies in a single turn. This is the recommended setting.">
+                                <input id="rpg_tracker_lookback_since_last_user" type="checkbox" checked />
+                                Since last user message <span style="opacity:0.55; font-size:0.88em;">(recommended)</span>
                             </label>
-                            <button id="rpg_tracker_btn_edit_pc_sections" class="menu_button interactable" style="width: 100%; background: rgba(180, 100, 255, 0.15); border-color: rgba(180, 100, 255, 0.4);" title="Customize the persona sections for Player Characters (e.g. Appearance, Personality, Strengths). These fields will be used when generating new characters or importing existing cards."><i class="fa-solid fa-user"></i> Edit Playable Character Sections</button>
-                        </div>
-                        <label class="checkbox_label" title="When enabled, automatically restores the State Tracker memo to the snapshot taken before the previous swipe if the user swipes away to a different generation.">
-                            <input id="rpg_tracker_state_swipe_rollback" type="checkbox" checked />
-                            Auto Rollback Memo on Swipe
-                            <i class="fa-solid fa-circle-question interactable" style="font-size: 0.85em; opacity: 0.7; margin-left: 4px;" title="Restores the State Tracker memo to its pre-update snapshot when you swipe to a different AI response. Prevents memo drift from discarded generations."></i>
-                        </label>
+                            <div id="rpg_tracker_lookback_numeric_row" style="transition: opacity 0.2s; opacity: 0.35; pointer-events: none;">
+                                <label style="margin-top: 4px;">Fixed turn count</label>
+                                <input id="rpg_tracker_lookback_messages" type="text" inputmode="numeric" pattern="[0-9]*" class="text_pole" value="2" title="Number of recent messages to include when 'Since last user message' is disabled." />
+                            </div>
+                            <label>History Context (States)</label>
+                            <input id="rpg_tracker_history_count" type="text" inputmode="numeric" pattern="[0-9]*" class="text_pole" value="1" />
+                            <label>Full Audit Max Tokens</label>
+                            <input id="rpg_tracker_full_audit_max_tokens" type="text" inputmode="numeric" pattern="[0-9]*" class="text_pole" value="32000" title="Max context tokens for Full Audit chunking fallback." />
+                            <label>Run Every N Messages
+                                <i class="fa-solid fa-circle-question interactable" style="font-size: 0.85em; opacity: 0.7; margin-left: 4px;" title="How often the State Tracker runs. Set to 1 to run every message, 2 to run every other message, etc. Useful for reducing API costs."></i>
+                            </label>
+                            <input id="rpg_tracker_state_run_every" type="text" inputmode="numeric" pattern="[0-9]*" class="text_pole" value="1" title="Run the State Tracker every N messages. 1 = every message." />
+
+                            <div style="margin-top: 15px; margin-bottom: 5px;">
+                                <label style="margin-bottom: 4px;">Playable Character Formatting
+                                    <i class="fa-solid fa-circle-question interactable" style="font-size: 0.85em; opacity: 0.7; margin-left: 4px;" title="Customize the persona sections for Player Characters (e.g. Appearance, Personality, Strengths). These fields will be used when generating new characters or importing existing cards."></i>
+                                </label>
+                                <button id="rpg_tracker_btn_edit_pc_sections" class="menu_button interactable" style="width: 100%; background: rgba(180, 100, 255, 0.15); border-color: rgba(180, 100, 255, 0.4);" title="Customize the persona sections for Player Characters (e.g. Appearance, Personality, Strengths). These fields will be used when generating new characters or importing existing cards."><i class="fa-solid fa-user"></i> Edit Playable Character Sections</button>
+                            </div>
+                            <label class="checkbox_label" title="When enabled, automatically restores the State Tracker memo to the snapshot taken before the previous swipe if the user swipes away to a different generation.">
+                                <input id="rpg_tracker_state_swipe_rollback" type="checkbox" checked />
+                                Auto Rollback Memo on Swipe
+                                <i class="fa-solid fa-circle-question interactable" style="font-size: 0.85em; opacity: 0.7; margin-left: 4px;" title="Restores the State Tracker memo to its pre-update snapshot when you swipe to a different AI response. Prevents memo drift from discarded generations."></i>
+                            </label>
+                                </div>
                             </div>
                         </div>
                     </div>

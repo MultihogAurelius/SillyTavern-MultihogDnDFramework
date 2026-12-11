@@ -20,6 +20,7 @@ export const CYOA_VISUAL_CONFIG_KEYS = Object.freeze([
     'buttonBorderColor',
     'choiceAccentColor',
     'mechColor',
+    'mechBgColor',
     'mechBgOpacity',
     'dcColor',
     'modColor',
