@@ -1,4 +1,4 @@
-import { EXAMPLES, COLOR_EXAMPLES, DEFAULT_STOCK_PROMPTS, RT_PROMPTS, BLOCK_ICONS, BLOCK_ORDER, PAGE_SIZE, NO_PAGINATE, buildOnboardingXpHint, buildOnboardingTimeHint, buildStartingGearHint, buildOnboardingActiveBlocks, buildCombatAndSkillScalingHint, resolveTimePromptKey, resolveTimePromptDisplayTag, buildCyoaPrompt, DEFAULT_CYOA_SLOTS, refreshCyoaConfigToShipped, formatTimeOfDay } from './constants.js';
+import { EXAMPLES, COLOR_EXAMPLES, DEFAULT_STOCK_PROMPTS, RT_PROMPTS, BLOCK_ICONS, BLOCK_ORDER, PAGE_SIZE, NO_PAGINATE, buildOnboardingXpHint, buildOnboardingTimeHint, buildStartingGearHint, buildOnboardingActiveBlocks, buildCombatAndSkillScalingHint, resolveTimePromptKey, resolveTimePromptDisplayTag, buildCyoaPrompt, DEFAULT_CYOA_SLOTS, resolveCyoaChoiceMode, refreshCyoaConfigToShipped, formatTimeOfDay } from './constants.js';
 import { MODULE_NAME, DEFAULT_MODULES, MODULE_BOOK_CATEGORY, FULL_REVIEW_STATE_SYSTEM_PROMPT, FULL_REVIEW_USER_PROMPT_SUFFIX, getSettings, getBarBackground, migrateCustomFields, saveChatState, getActiveChatId, shouldPreserveLiveChatStateOnBoot, writeModuleSchemaBackup, getPendingModuleSchemaBackup, applyModuleSchemaBackup, applyDeletedCustomTagTombstones, recordDeletedCustomTags, clearDeletedCustomTagTombstones, saveProfile, deleteProfile, getEffectiveRouterCampaignPrefix, sanitizeCampaignPrefixString, buildNpcInstruction, LOREBOOK_FULL_AUDIT_INSTRUCTION, loadStockPromptsFromProfile, getNpcRelationshipMax, getNpcRelationshipMaxDefault, clampRelationshipValue, relationshipBarPct, getFriendshipTier, getAffectionTier, getRelTierBadgeStyle, getRelTierDetailedStyle, getRelTierDetailedLabelStyle, applyRelTierBadgeElement, sanitizeRouterState, rebuildAllModuleInstructions, adjustAllStoredTemplatesForTimeFormat, DEFAULT_NPC_SECTIONS, DEFAULT_PC_SECTIONS, computeBundledPromptsFingerprint, computeBundledPromptsFingerprintForSnapshot, normalizeBundledPromptsSnapshot, buildBundledPromptsSnapshot, getSnapshotCategoryBlocks, getPromptCategoryImpactBadge, PROMPT_DEFAULTS_CATEGORIES, PROMPT_DEFAULTS_CATEGORY_LABELS, getDefaultPortraitLocationSystemPrompt, getDefaultPortraitNpcSystemPrompt, getDefaultPortraitCharacterSystemPrompt, isShippedPortraitLocationSystemPrompt, findShippedPortraitLocationPresetId, FACTORY_PORTRAIT_PROMPT_PRESETS, resolveFactoryPortraitPromptBundle, getFactoryPortraitPromptPresetNameSet, DEFAULT_PORTRAIT_PROMPT_PRESET_ID, applyFactoryReset, clearExtensionLocalStorageUiState, stripChatStateGlobalUiPrefs, buildStateTrackerRelationshipCommandInstruction, extractStateTrackerRelationshipCommands, getRelationshipUpdateMode, RELATIONSHIP_UPDATE_MODES, resetLorebookPromptTemplates, writeCriticalSettingsBackup, stampCriticalSettingsSynced, applyCriticalSettingsBackup, isMainSyspromptBackupEnabled, captureMainSyspromptBackup, restoreMainSyspromptStash, hydrateMainSyspromptBackup, getEffectiveBackupText, getLiveMainSyspromptText, setLiveMainSyspromptText, maybeRestoreMainIfTrackerDisabled, isMainSyspromptSourceReady } from './state-manager.js';
 import { snapshotChatSetup, chatSetupsMatch, syncChatSetupCatalogs, removeChatSetupCatalogEntries, clearChatBoundActivations } from './src/state/chat-setup.js';
 import { buildDirectPromptSystemPrompt, DIRECT_PROMPT_SYSTEM_MODES } from './src/state/direct-prompt-system.js';
@@ -4185,7 +4185,7 @@ async function showRngExplanation() {
                     <p style="margin: 6px 0 0 0;"><b>Cons:</b> The LLM can <b>see</b> what number is coming up, potentially lowballing a skill-check DC so that you can pass — though this is in theory; it might not actually do that. It's just possible.</p>`
     )}
                 ${card('🧭', 'CYOA Mode + combat fix the queue',
-        `<p style="margin: 0 0 8px 0;"><b>CYOA Mode</b> fixes the queue's foresight problem. It forces the LLM to commit to the numbers at the end of the <b>previous</b> output, in the choice — e.g. <code>Lockpicking DC 18</code>. That DC is locked in. When it sees the roll on the next turn, the DC is already decided.</p>
+        `<p style="margin: 0 0 8px 0;">With <b>Use DC in choices</b> enabled, CYOA commits to the target in the choice, such as <code>Lockpicking DC 18</code>. The DC is already set when the next turn reveals the RNG Queue.</p>
                     <p style="margin: 0 0 8px 0;">Same goes for <b>combat</b>, which works on a deterministic initiative/turn grid. That also prevents sycophancy.</p>
                     <p style="margin: 0;"><b>RNG Queue only fails</b> in freeform/narrative situations <b>without</b> CYOA Mode — which is why it isn't recommended for that specifically.</p>`
     )}
@@ -4195,7 +4195,7 @@ async function showRngExplanation() {
                 ${card('📋', 'Which system should I use?',
         `<ul style="margin: 4px 0 0 0; padding-left: 20px; text-align: left; list-style-position: outside;">
                         <li style="margin-bottom: 4px;"><b>Pre-Seeded + Tool Calls (recommended without CYOA):</b> Outside combat the model sees only <b>RollTheDice</b>; during an active combat round it sees only the <b>RNG Queue</b>. Prompt and tool schema switch together.</li>
-                        <li style="margin-bottom: 4px;"><b>With CYOA Mode:</b> Prefer the <b>RNG Queue</b> — choice DCs are already committed, so foresight isn't a sycophancy risk.</li>
+                        <li style="margin-bottom: 4px;"><b>With CYOA Mode:</b> The <b>RNG Queue</b> pairs with DCs in choices. With DCs disabled, <b>RollTheDice</b> can resolve checks after a choice is selected.</li>
                         <li><b>Pre-Seeded Only:</b> Queue-only. Use if your model doesn't support function/tool calling. Fine for combat and CYOA; weaker for freeform narrative without CYOA.</li>
                     </ul>`
     )}
@@ -10591,6 +10591,8 @@ RULES:
         function readConfigFromPopup(popupEl) {
             return {
                 slots:        readSlotsFromPopup(popupEl),
+                choiceMode:   popupEl.querySelector('#cyoa-choice-mode')?.value ?? 'narrative',
+                useDcInChoices: popupEl.querySelector('#cyoa-use-dc')?.checked !== false,
                 useEmojis:    !!popupEl.querySelector('#cyoa-use-emojis')?.checked,
                 useXmlTag:    !!popupEl.querySelector('#cyoa-use-xml')?.checked,
                 useButtonTags: !!popupEl.querySelector('#cyoa-use-buttons')?.checked,
@@ -10831,6 +10833,7 @@ RULES:
             const s = getSettings();
             if (!s.cyoaConfig) s.cyoaConfig = {};
             const cfg = s.cyoaConfig;
+            const choiceMode = resolveCyoaChoiceMode(cfg);
             const initialMechColor = parseCyoaHexColor(cfg.mechColor, '#ffc966');
             const initialMechBgColor = parseCyoaHexColor(cfg.mechBgColor, initialMechColor);
 
@@ -10852,9 +10855,20 @@ RULES:
                 <div style="font-size:15px;font-weight:bold;margin-bottom:10px;color:var(--SmartThemeBodyColor, #eee);">${visualsOnly ? 'CYOA Appearance' : '⚙️ CYOA Mode Settings'}</div>
                 ${visualsOnly ? '' : `
                 <div style="margin-bottom:14px;padding:8px 10px;border-radius:6px;background:rgba(120,80,220,0.12);border:1px solid rgba(120,80,220,0.35);font-size:11.5px;line-height:1.45;color:var(--SmartThemeBodyColor,#eee);">
-                    <div style="font-weight:600;margin-bottom:4px;">Recommended: Pre-Seeded RNG (RNG Queue)</div>
-                    <div style="opacity:0.9;">In Narrator Configuration, prefer <b>Pre-Seeded RNG</b> / the RNG Queue for CYOA mode. <b>RollTheDice</b> tool calls mostly add cost and latency here — choice DCs are already pre-committed in the buttons, so there is no sycophancy risk to solve with live tool rolls.</div>
+                    <div style="opacity:0.9;">With <b>Use DC in choices</b> enabled, choice DCs are set before the next RNG Queue is revealed. With it disabled, <b>RollTheDice</b> can resolve checks after the player selects a choice.</div>
                 </div>
+
+                <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;">
+                    Choice generation
+                    <select id="cyoa-choice-mode" class="text_pole" style="flex:1;">
+                        <option value="narrative" ${choiceMode === 'narrative' ? 'selected' : ''}>Narrative-decided choices</option>
+                        <option value="custom" ${choiceMode === 'custom' ? 'selected' : ''}>Custom</option>
+                    </select>
+                </label>
+                <label id="cyoa-narrative-count" ${choiceMode === 'custom' ? 'hidden' : ''} style="font-size:12px;">
+                    Number of choices <input type="number" id="cyoa-choice-count" class="text_pole" min="1" max="32" value="${slots.length}" style="width:60px;" />
+                </label>
+                <div id="cyoa-custom-slots" ${choiceMode === 'custom' ? '' : 'hidden'}>
 
                 <div style="font-size:11px;font-weight:bold;opacity:0.6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Presets</div>
                 <div style="display:flex;gap:5px;margin-bottom:12px;align-items:center;">
@@ -10875,9 +10889,13 @@ RULES:
                     ${slots.map((sl, i) => buildCyoaSlotRow(sl, i)).join('')}
                 </div>
                 <button id="cyoa-add-slot" style="margin-top:6px;width:100%;background:rgba(120,80,220,0.15);border:1px dashed rgba(120,80,220,0.5);border-radius:5px;color:var(--SmartThemeBodyColor,#eee);padding:4px 0;cursor:pointer;font-size:12px;">+ Add Choice</button>
+                </div>
 
                 <div style="margin-top:14px;font-size:11px;font-weight:bold;opacity:0.6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Format Options</div>
                 <div style="display:flex;flex-direction:column;gap:5px;padding-left:4px;">
+                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;">
+                        <input type="checkbox" id="cyoa-use-dc" ${checked(cfg.useDcInChoices)} /> Use DC in choices
+                    </label>
                     <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;">
                         <input type="checkbox" id="cyoa-use-emojis" ${checked(cfg.useEmojis)} /> Use fitting emojis
                     </label>
@@ -10998,7 +11016,25 @@ RULES:
                         if (inp) inp.disabled = !e.target.checked;
                         refreshCyoaStylePreview(dlg);
                     }
-                    if (e.target.matches('#cyoa-use-emojis, #cyoa-use-xml, #cyoa-use-buttons')) {
+                    if (e.target.id === 'cyoa-choice-mode') {
+                        const custom = e.target.value === 'custom';
+                        dlg.querySelector('#cyoa-custom-slots').hidden = !custom;
+                        dlg.querySelector('#cyoa-narrative-count').hidden = custom;
+                        dlg.querySelector('#cyoa-choice-count').value = readSlotsFromPopup(dlg).length;
+                        regeneratePromptPreview(dlg);
+                    }
+                    if (e.target.id === 'cyoa-choice-count') {
+                        const list = dlg.querySelector('#cyoa-slot-list');
+                        const rows = [...list.querySelectorAll('.cyoa-slot-row')];
+                        const count = Math.min(32, Math.max(1, Math.round(e.target.valueAsNumber || rows.length)));
+                        e.target.value = count;
+                        rows.slice(count).forEach(row => row.remove());
+                        for (let i = rows.length; i < count; i++) {
+                            list.insertAdjacentHTML('beforeend', buildCyoaSlotRow({ type: 'narrative' }, i));
+                        }
+                        regeneratePromptPreview(dlg);
+                    }
+                    if (e.target.matches('#cyoa-use-emojis, #cyoa-use-xml, #cyoa-use-buttons, #cyoa-use-dc')) {
                         regeneratePromptPreview(dlg);
                     }
                     if (e.target.id === 'cyoa-preset-select') {
@@ -11142,10 +11178,7 @@ RULES:
                 }
                 Object.assign(freshS.cyoaConfig, appearance);
                 if (!visualsOnly) {
-                    freshS.cyoaConfig.slots          = readSlotsFromPopup(dlg);
-                    freshS.cyoaConfig.useEmojis      = !!dlg.querySelector('#cyoa-use-emojis')?.checked;
-                    freshS.cyoaConfig.useXmlTag      = !!dlg.querySelector('#cyoa-use-xml')?.checked;
-                    freshS.cyoaConfig.useButtonTags  = !!dlg.querySelector('#cyoa-use-buttons')?.checked;
+                    Object.assign(freshS.cyoaConfig, readConfigFromPopup(dlg));
                     freshS.cyoaConfig.stripOldChoicesFromPrompt = !!dlg.querySelector('#cyoa-strip-old-prompt')?.checked;
                     const promptTa = dlg.querySelector('#cyoa-prompt-textarea')?.value?.trim() || '';
                     const generated = buildCyoaPrompt(freshS.cyoaConfig);

@@ -659,6 +659,10 @@ You may be asked to use Markers: ((PLS)), ((B)), ((XB)), ((BDG)), ((HGT)). These
 
         cyoaConfig: {
 
+            choiceMode: null,
+
+            useDcInChoices: true,
+
             useCustomPrompt: false,
 
             customPromptText: '',

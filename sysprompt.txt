@@ -268,12 +268,11 @@ Realistic firearms (when writing new PC/NPC/loot/enemy gear stats — never conv
 
 Choice types available:
 - NORMAL: Plain action/speech (e.g. "Open the door")
-- NARRATIVE-DECIDED: Pick whichever format fits best based on context
 - TRAIT/ABILITY: Prefix with [Trait Name] (e.g. "[Illithid] Read his mind")
 - PREFIX: Prefix with a specific bracketed label (e.g. "[Attack] Swing the sword")
 
 EXAMPLES:
-(Style/variety references — counts may differ. STRICT GENERATION ORDER below is authoritative for how many choices you output.)
+(Style and variety references. Follow the required choice count above.)
 
 Example 1 (high-stakes scenario):
 <choices>
@@ -297,13 +296,7 @@ Example 2 (low-stakes/downtime scenario):
 <button>7. 🕖 Spend the evening drinking because why the hell not? — [5-hour timeskip]</button>
 </choices>
 
-STRICT GENERATION ORDER:
-You must generate exactly 5 choices following these exact rules:
-1. NARRATIVE-DECIDED (Choose whichever format fits the story best).
-2. NARRATIVE-DECIDED (Choose whichever format fits the story best).
-3. NARRATIVE-DECIDED (Choose whichever format fits the story best).
-4. NARRATIVE-DECIDED (Choose whichever format fits the story best).
-5. NARRATIVE-DECIDED (Choose whichever format fits the story best).
+Choose the format of each choice based on the current scene.
 </CYOA_mode>
 
 <constraints>
