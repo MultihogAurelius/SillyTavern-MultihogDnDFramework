@@ -247,9 +247,24 @@ Other Items:
 - 🪢 [Common] Rope, 50 ft (~1 GP)
 - 💰 1,200 GP
 [/INVENTORY]`,
-  abilities: `Non-spell class features and active abilities ONLY (e.g. Lay on Hands, Action Surge). NEVER mix these with spells. Format each entry as: \`Ability Name (brief description)\`.
+  abilities: `Non-spell class features and active abilities ONLY (e.g. Lay on Hands, Action Surge). NEVER mix these with spells.
+Format each entry strictly as: \`Ability Name (brief description)\`
 
-Every ability that is use-limited must have its uses in the parentheses, for example: "Silver-Tongued Pivot (Allows the reroll of a failed social check by seamlessly shifting the narrative framing, 1/1 per rest)". At-will / passive abilities omit a uses count.`,
+USE-LIMITED ABILITIES:
+- MUST end inside the parentheses with \`; current/max per <cadence>\` (cadence: \`short rest\`, \`long rest\`, \`day\`, or \`combat\`).
+- ALWAYS include BOTH remaining and maximum uses (\`3/3\`, \`1/2\`, \`0/1\`).
+- NEVER use D&D shorthand like \`3/long rest\`, \`2/short rest\`, or \`1/day\` — omitting current uses breaks state tracking.
+- State updates: decrement \`current\` on use (\`3/3 per long rest\` → \`2/3 per long rest\`), keep depleted abilities at \`0/max\` (never remove them), and restore \`current\` to \`max\` on the matching rest/reset.
+
+AT-WILL & PASSIVE ABILITIES:
+- Omit any uses counter and do NOT append \`at will\` or \`passive\`.
+- Never mix a frequency limit with at-will (if it has a daily cap, track it as \`1/1 per day\`).
+
+Examples:
+- Death Grip (Drag a creature within 30 ft adjacent or pull 10 ft, Fort DC 13 negates; 3/3 per long rest)
+- Wraith Step (Move 30 ft through shadow without provoking opportunity attacks; 1/2 per short rest)
+- Second Wind (Recover 1d10+1 HP as a bonus action; 0/1 per short rest)
+- Dread Aura (Living creatures within 10 ft take -1 on saves vs fear)`,
   spells: `Spell slots and spells known, grouped by level. Format each line as: \`Level N (avail/max): Spell1, Spell2\`. For cantrips, use \`Cantrips: Spell1, Spell2\`. Track slot usage accurately. NEVER mix these with abilities.
 
 Example:
