@@ -107,6 +107,20 @@ describe('onboarding Player Card and ST persona options', () => {
         expect(html).not.toContain('Leave the card fields empty');
     });
 
+    it('puts the original guide copy and controls in four collapsible drawers', () => {
+        const html = renderMemoAsCards('', null, {});
+        const drawers = [...html.matchAll(/<details class="rt-onboarding-info-drawer">([\s\S]*?)<\/details>/g)]
+            .map(([, body]) => body);
+
+        expect(drawers).toHaveLength(4);
+        expect(drawers[0]).toContain('Restore backup to Main.');
+        expect(drawers[1]).toContain('this basic video walkthrough');
+        expect(drawers[1]).toContain('id="rt-onboarding-open-chat"');
+        expect(drawers[2]).toContain('id="rt-onboarding-create-gm"');
+        expect(drawers[3]).toContain('What Model to Use?');
+        expect(drawers[3]).toContain('Use any model that performs as well as <b>Qwen 4 35B A3B</b> or better.');
+    });
+
     it('offers a named narrator card creator in the Setup Guide', () => {
         const html = renderMemoAsCards('', null, {});
 

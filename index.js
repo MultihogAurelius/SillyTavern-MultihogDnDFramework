@@ -9966,19 +9966,18 @@ RULES:
             const bg = parseInt(buttonHex.slice(3, 5), 16);
             const bb = parseInt(buttonHex.slice(5, 7), 16);
             const mechHex = parseCyoaHexColor(cfg?.mechColor, '#ffc966');
-            const mechAccentHex = parseCyoaHexColor(cfg?.mechAccentColor || cfg?.mechColor, '#ffb43c');
+            const mechAccentHex = parseCyoaHexColor(cfg?.mechAccentColor, '');
+            const choiceAccentHex = parseCyoaHexColor(cfg?.choiceAccentColor, '');
             const textColor = (cfg?.buttonTextColor && /^#[0-9a-f]{6}$/i.test(cfg.buttonTextColor))
                 ? cfg.buttonTextColor
                 : 'var(--SmartThemeBodyColor, #e8e8e8)';
             const borderColor = (cfg?.buttonBorderColor && /^#[0-9a-f]{6}$/i.test(cfg.buttonBorderColor))
                 ? cyoaHexToRgba(cfg.buttonBorderColor, 0.55)
-                : 'rgba(120, 80, 220, 0.4)';
+                : 'transparent';
             const borderHover = (cfg?.buttonBorderColor && /^#[0-9a-f]{6}$/i.test(cfg.buttonBorderColor))
                 ? cyoaHexToRgba(cfg.buttonBorderColor, 0.75)
-                : 'rgba(120, 80, 220, 0.7)';
-            const choiceAccent = (cfg?.choiceAccentColor && /^#[0-9a-f]{6}$/i.test(cfg.choiceAccentColor))
-                ? cyoaHexToRgba(cfg.choiceAccentColor, 0.45)
-                : 'rgba(120, 80, 220, 0.35)';
+                : 'transparent';
+            const choiceStripe = choiceAccentHex ? `2px solid ${cyoaHexToRgba(choiceAccentHex, 0.45)}` : 'none';
             return {
                 bg: `rgba(${br},${bg},${bb},${buttonOpacity})`,
                 bgHv: `rgba(${Math.min(br + 40, 255)},${Math.min(bg + 20, 255)},${Math.min(bb + 60, 255)},${Math.min(buttonOpacity + 0.05, 1)})`,
@@ -9986,13 +9985,14 @@ RULES:
                 textColor,
                 borderColor,
                 borderHover,
-                choiceAccent,
+                choiceStripe,
+                choicePadding: choiceAccentHex ? '8px' : '0',
                 mechColor: mechHex,
                 mechBg: cyoaHexToRgba(parseCyoaHexColor(cfg?.mechBgColor, mechHex), cfg?.mechBgOpacity ?? 0.14),
                 dcColor: parseCyoaHexColor(cfg?.dcColor, '#ff9f6b'),
                 modColor: parseCyoaHexColor(cfg?.modColor, '#9fd4ff'),
                 tagColor: parseCyoaHexColor(cfg?.tagColor, '#c9b0ff'),
-                mechAccent: cyoaHexToRgba(mechAccentHex, 0.45),
+                rollStripe: mechAccentHex ? `3px solid ${cyoaHexToRgba(mechAccentHex, 0.45)}` : '',
             };
         }
 
@@ -10007,8 +10007,8 @@ RULES:
                     flex-direction: column !important;
                     gap: 5px !important;
                     margin: 14px 0 4px !important;
-                    padding: 0 0 0 8px !important;
-                    border-left: 2px solid ${st.choiceAccent} !important;
+                    padding: 0 0 0 ${st.choicePadding} !important;
+                    border-left: ${st.choiceStripe} !important;
                 }
                 .mes_text .rt-cyoa-choices > p,
                 .mes_text .rt-cyoa-choices > div,
@@ -10035,8 +10035,8 @@ RULES:
                     flex-direction: column !important;
                     gap: 5px !important;
                     margin: 14px 0 4px !important;
-                    padding: 0 0 0 8px !important;
-                    border-left: 2px solid ${st.choiceAccent} !important;
+                    padding: 0 0 0 ${st.choicePadding} !important;
+                    border-left: ${st.choiceStripe} !important;
                     line-height: 0 !important;
                     font-size: 0 !important;
                 }
@@ -10115,9 +10115,9 @@ RULES:
                     color: ${st.tagColor} !important;
                     font-weight: 600 !important;
                 }
-                .mes_text button[data-cyoa-bound]:has(.rt-cyoa-mech) {
-                    border-left: 3px solid ${st.mechAccent} !important;
-                }
+                ${st.rollStripe ? `.mes_text button[data-cyoa-bound]:has(.rt-cyoa-mech) {
+                    border-left: ${st.rollStripe} !important;
+                }` : ''}
             `;
             let style = document.getElementById('cyoa-dynamic-style');
             if (!style) {
@@ -10610,7 +10610,7 @@ RULES:
         /** @param {Record<string, any>} cfg */
         function buildCyoaStylePreviewHtml(cfg) {
             const st = readCyoaStyleSettings(cfg);
-            return `<div style="border-left:2px solid ${st.choiceAccent};padding-left:8px;"><div style="display:block;width:100%;text-align:left;padding:6px 10px;border-radius:5px;border:1px solid ${st.borderColor};border-left:3px solid ${st.mechAccent};background:${st.bg};color:${st.textColor};font-size:12px;line-height:1.4;cursor:default;">
+            return `<div style="border-left:${st.choiceStripe};padding-left:${st.choicePadding};"><div style="display:block;width:100%;text-align:left;padding:6px 10px;border-radius:5px;border:1px solid ${st.borderColor};${st.rollStripe ? `border-left:${st.rollStripe};` : ''}background:${st.bg};color:${st.textColor};font-size:12px;line-height:1.4;cursor:default;">
                 3. Slip along the hull's shadows — <span style="color:${st.mechColor};background:${st.mechBg};border-radius:3px;padding:0 4px;font-family:ui-monospace,monospace;">[Stealth (<span style="color:${st.modColor};">(+6)</span> <span style="color:${st.dcColor};">DC 14</span>)]</span>
             </div>
             <div style="margin-top:5px;font-size:11px;opacity:0.75;">1. <span style="color:${st.tagColor};font-weight:600;">[Attack]</span> Swing the sword</div></div>`;

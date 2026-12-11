@@ -96,6 +96,44 @@ describe('General & Visuals settings', () => {
         expect(controls['#cyoa-btn-opacity-label'].textContent).toBe('50%');
     });
 
+    it('applies only the selected CYOA border and stripes to the preview and live choices', () => {
+        const source = readFileSync(new URL('../index.js', import.meta.url), 'utf8');
+        const styleCode = source.slice(source.indexOf('        function parseCyoaHexColor('),
+            source.indexOf('        function escapeCyoaHtml('));
+        const previewCode = source.slice(source.indexOf('        function buildCyoaStylePreviewHtml('),
+            source.indexOf('        function readCyoaStyleFromDialog('));
+        const style = {};
+        const settings = {};
+        const render = runInNewContext(styleCode + previewCode + `
+            cfg => {
+                settings.cyoaConfig = cfg;
+                updateCyoaStyle();
+                return buildCyoaStylePreviewHtml(cfg);
+            }
+        `, { settings, getSettings: () => settings, document: { getElementById: () => style } });
+
+        const plain = render({ mechColor: '#ffc966' });
+        expect(plain).toContain('border-left:none;padding-left:0');
+        expect(plain).toContain('border:1px solid transparent;');
+        expect(plain).not.toContain('border-left:3px');
+        expect(style.textContent).toContain('border: 1px solid transparent !important;');
+        expect(style.textContent).toContain('border-color: transparent !important;');
+        expect(style.textContent).toContain('border-left: none !important;');
+        expect(style.textContent).not.toContain('border-left: 3px');
+
+        const outlined = render({ buttonBorderColor: '#123456' });
+        expect(outlined).toContain('border:1px solid rgba(18,52,86,0.55);');
+        expect(outlined).not.toContain('border-left:3px');
+        expect(style.textContent).toContain('border-color: rgba(18,52,86,0.75) !important;');
+
+        const striped = render({ choiceAccentColor: '#123456', mechAccentColor: '#abcdef' });
+        expect(striped).toContain('border:1px solid transparent;');
+        expect(striped).toContain('border-left:2px solid rgba(18,52,86,0.45);');
+        expect(striped).toContain('border-left:3px solid rgba(171,205,239,0.45);');
+        expect(style.textContent).toContain('border-left: 2px solid rgba(18,52,86,0.45) !important;');
+        expect(style.textContent).toContain('border-left: 3px solid rgba(171,205,239,0.45) !important;');
+    });
+
     it('places Connections & Models immediately after General & Visuals', () => {
         const general = settingsMarkup.indexOf('<b>General & Visuals</b>');
         const connections = settingsMarkup.indexOf('<b>Connections &amp; Models</b>');

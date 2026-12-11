@@ -2412,38 +2412,106 @@
     letter-spacing: 0.3px;
 }
 
-.rt-onboarding-divider {
+.rt-onboarding-info-drawers {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+    margin-top: 6px;
+    font-style: normal;
+}
+
+.rt-onboarding-info-drawer {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid rgba(80, 200, 160, 0.24);
+    border-radius: 8px;
+    background: rgba(11, 18, 22, 0.45);
+    overflow: hidden;
+    transition: border-color 0.16s ease;
+}
+
+.rt-onboarding-info-drawer[open] {
+    border-color: rgba(80, 200, 160, 0.45);
+}
+
+.rt-onboarding-info-summary {
+    width: 100%;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 10px;
-    width: 100%;
-    margin: 14px 0 2px 0;
-    flex-shrink: 0;
-    opacity: 0.8;
-}
-
-.rt-onboarding-divider::before,
-.rt-onboarding-divider::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.12);
-}
-
-.rt-onboarding-divider span {
-    font-size: 10px;
-    font-weight: bold;
+    padding: 8px 11px;
+    box-sizing: border-box;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    background: linear-gradient(90deg, rgba(40, 160, 120, 0.12), rgba(255, 255, 255, 0.02));
+    color: var(--rt-text, #eee);
+    font-family: var(--rt-font);
+    font-size: 11px;
+    font-weight: 700;
+    font-style: normal;
     text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: var(--rt-text-muted);
-    white-space: nowrap;
+    letter-spacing: 0.55px;
+    transition: background 0.15s ease;
+}
+
+.rt-onboarding-info-summary::-webkit-details-marker {
+    display: none;
+}
+
+.rt-onboarding-info-summary:hover {
+    background: linear-gradient(90deg, rgba(40, 160, 120, 0.22), rgba(255, 255, 255, 0.05));
+}
+
+.rt-onboarding-info-chevron {
+    font-size: 11px;
+    line-height: 1;
+    opacity: 0.75;
+    transition: transform 0.18s ease;
+}
+
+.rt-onboarding-info-drawer[open] .rt-onboarding-info-chevron {
+    transform: rotate(90deg);
+}
+
+.rt-onboarding-info-body {
+    padding: 10px 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-style: normal;
+    text-align: left;
+}
+
+.rt-onboarding-info-body .rt-onboarding-setup-guide {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.rt-onboarding-info-body .rt-onboarding-chat-tip {
+    margin-bottom: 0;
+}
+
+.rt-onboarding-info-body .rt-onboarding-help-list {
+    margin-top: 0;
+}
+
+.rt-onboarding-info-body code {
+    font-style: normal;
+    font-family: monospace;
+    font-size: 0.92em;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.08);
 }
 
 .rt-onboarding-setup-guide {
     font-size: 13px;
-    opacity: 0.9;
+    font-style: normal;
+    opacity: 0.95;
     flex-shrink: 0;
-    line-height: 1.4;
+    line-height: 1.45;
     border-bottom: 1px solid rgba(255,255,255,0.1);
     padding-bottom: 12px;
 }
@@ -2490,13 +2558,14 @@
 
 .rt-onboarding-how-it-works {
     font-size: 13px;
-    opacity: 0.9;
+    font-style: normal;
+    opacity: 0.95;
     display: flex;
     flex-direction: column;
     gap: 8px;
     flex-shrink: 0;
-    line-height: 1.4;
-    margin-bottom: 4px;
+    line-height: 1.45;
+    margin-bottom: 0;
 }
 
 .rt-onboarding-chat-tip {
@@ -2507,7 +2576,8 @@
     border: 1px solid rgba(80, 200, 160, 0.55);
     background: linear-gradient(135deg, rgba(40, 160, 120, 0.22), rgba(60, 120, 200, 0.14));
     box-shadow: 0 0 14px rgba(40, 180, 140, 0.18);
-    line-height: 1.4;
+    font-style: normal;
+    line-height: 1.45;
 }
 
 .rt-onboarding-chat-tip-title {
@@ -10263,8 +10333,7 @@ dialog .rt-dungeon-graph-asset-tip,
     flex-direction: column !important;
     gap: 5px !important;
     margin: 14px 0 4px;
-    padding: 0 0 0 8px;
-    border-left: 2px solid rgba(120, 80, 220, 0.35);
+    padding: 0;
 }
 
 .mes_text .rt-cyoa-choices > p,
@@ -10307,8 +10376,7 @@ dialog .rt-dungeon-graph-asset-tip,
     flex-direction: column !important;
     gap: 5px !important;
     margin: 14px 0 4px !important;
-    padding: 0 0 0 8px !important;
-    border-left: 2px solid rgba(120, 80, 220, 0.35);
+    padding: 0 !important;
     line-height: 0 !important;
     font-size: 0 !important;
 }
@@ -10370,12 +10438,6 @@ dialog .rt-dungeon-graph-asset-tip,
     color: #c9b0ff;
     font-weight: 600;
 }
-
-.mes_text button[data-cyoa-bound]:has(.rt-cyoa-mech),
-.mes_text .rt-cyoa-choices button:has(.rt-cyoa-mech) {
-    border-left: 3px solid rgba(255, 180, 60, 0.45);
-}
-
 
 /* -- Settings Overlay (external floating window) --------------------------- */
 .rt-settings-overlay {
