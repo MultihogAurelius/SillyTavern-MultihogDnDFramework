@@ -10570,6 +10570,40 @@ dialog .rt-dungeon-graph-asset-tip,
     box-shadow: 0 18px 50px rgba(20, 28, 40, 0.22), 0 0 0 1px rgba(20, 28, 40, 0.08);
 }
 
+/* Use the tracker's neutral colors with a solid backdrop for settings. */
+.rt-settings-overlay.rt-so-mode-dark .rt-so-panel {
+    --rt-so-fg: #eee;
+    --rt-so-fg-muted: #aaa;
+    --rt-so-bg: #1e1e1e;
+    --rt-so-bg-elev: color-mix(in srgb, white 5%, var(--rt-so-bg));
+    --rt-so-bg-rail: #141414;
+    --rt-so-border: rgba(255, 255, 255, 0.1);
+    --rt-so-input-bg: #1a1a1a;
+    --rt-so-input-border: #666;
+    --rt-so-accent: #d4a940;
+    --rt-so-accent-fg: #141414;
+    --rt-so-drawer: rgba(255, 255, 255, 0.03);
+    --interactable-outline-color: var(--rt-so-accent);
+    --interactable-outline-color-faint: var(--rt-so-accent);
+}
+
+.rt-settings-overlay.rt-so-mode-dark .rt-so-bg {
+    filter: grayscale(1);
+}
+
+.rt-settings-overlay.rt-so-mode-dark .rt-so-tab-btn.rt-so-tab-active {
+    background: color-mix(in srgb, var(--rt-so-accent) 14%, var(--rt-so-bg-rail));
+    border-color: var(--rt-so-accent);
+}
+
+.rt-settings-overlay.rt-so-mode-dark :is(.rt-so-tab-btn, .rt-so-appearance-btn):focus-visible {
+    outline-color: var(--rt-so-accent);
+}
+
+.rt-settings-overlay.rt-so-mode-dark :is(.rt-so-appearance-btn.active, .rt-so-tab-count) {
+    color: var(--rt-so-accent-fg);
+}
+
 .rt-settings-overlay .rt-so-panel.rt-so-panel-dragging {
     user-select: none;
 }
