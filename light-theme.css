@@ -2,7 +2,8 @@
  * Multihog D&D Framework — 浅色主题层（Light theme layer）
  *
  * 用法：设置面板 → Visual Theme → “Light”。
- * 该层只在 :is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) 作用域内生效，不影响其它主题。
+ * 该层只在 :is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings)
+ * 以及 body.rt-theme-light-active #chat（CYOA 选项卡）作用域内生效，不影响其它主题。
  *
  * 设计原则
  *   1. 先翻转 --rt-* 令牌（组件里 430 处 var(--rt-*) 会自动跟随）；
@@ -68,6 +69,15 @@ body:not(.rt-theme-light-active) #rpg_tracker_light_brightness_row {
     --rt-time-sunset: #602710;
     --rt-time-night: #322761;
     --rt-text-muted: var(--nl-text-tertiary, #81858c);
+    /* 时段强调色（TIME 卡片 / 底栏时钟由 getTimeOfDayInfo 内联写入）：
+       深色主题那套浅黄/白在浅底上几乎不可见，这里换成同色系的深色。 */
+    --rt-tod-late-night: #4a4ab8;
+    --rt-tod-dawn: #a14e12;
+    --rt-tod-morning: #8a6a00;
+    --rt-tod-midday: #0f1115;
+    --rt-tod-afternoon: #8a5a00;
+    --rt-tod-sunset: #a1520c;
+    --rt-tod-night: #3f3fae;
     --rt-font: var(--mainFontFamily, system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif);
     --rt-font-mono: var(--monoFontFamily, "SF Mono", Consolas, "PingFang SC", monospace);
     --rt-accent: var(--nl-accent, #4176e6);
@@ -780,4 +790,156 @@ body.rt-theme-light-active .rt-light-popup select {
 
 body.rt-theme-light-active .rt-light-popup select {
     background: var(--rt-popup-bg) !important;
+}
+
+/* --------------------------------------------------------------------------
+ * 19. 聊天区的 CYOA 选项卡
+ *     选项按钮在 #chat .mes_text 里，不归面板管；颜色由 index.js 的
+ *     #cyoa-dynamic-style 在运行时以 !important 注入（默认深底
+ *     rgba(18,10,40,.9) + var(--SmartThemeBodyColor)），亮色酒馆下
+ *     --SmartThemeBodyColor 是深色，于是变成“深底上的深字”，几乎读不出来。
+ *     这里用 #chat 提升权重，把默认外观换回亮色卡片；用户自定义的按钮颜色
+ *     在亮色主题下同样会被这套外观覆盖，以保证可读性。
+ * ------------------------------------------------------------------------ */
+body.rt-theme-light-active #chat .mes_text .rt-cyoa-choices,
+body.rt-theme-light-active #chat .mes_text choices,
+body.rt-theme-light-active #chat .mes_text p:has(> button:nth-of-type(2)) {
+    border-left-color: rgba(91, 52, 176, 0.45) !important;
+}
+
+body.rt-theme-light-active #chat .mes_text button:not([class]),
+body.rt-theme-light-active #chat .mes_text button[data-cyoa-bound],
+body.rt-theme-light-active #chat .mes_text .rt-cyoa-choices button {
+    background-color: var(--rt-light-base, #ffffff) !important;
+    background-image: none !important;
+    border: 1px solid var(--nl-stroke-3, rgba(15, 17, 21, 0.12)) !important;
+    color: var(--nl-text, #0f1115) !important;
+    box-shadow: 0 1px 2px rgba(15, 17, 21, 0.04) !important;
+}
+
+body.rt-theme-light-active #chat .mes_text button:not([class]):hover,
+body.rt-theme-light-active #chat .mes_text button[data-cyoa-bound]:hover,
+body.rt-theme-light-active #chat .mes_text .rt-cyoa-choices button:hover {
+    background-color: rgba(15, 17, 21, 0.07) !important;
+    border-color: rgba(15, 17, 21, 0.20) !important;
+}
+
+body.rt-theme-light-active #chat .mes_text button:not([class]):active,
+body.rt-theme-light-active #chat .mes_text button[data-cyoa-bound]:active,
+body.rt-theme-light-active #chat .mes_text .rt-cyoa-choices button:active {
+    background-color: rgba(15, 17, 21, 0.10) !important;
+}
+
+/* 带检定的选项左侧仍保留琥珀色竖线（原样式深色下是 amber，亮色下压深） */
+body.rt-theme-light-active #chat .mes_text button[data-cyoa-bound]:has(.rt-cyoa-mech),
+body.rt-theme-light-active #chat .mes_text .rt-cyoa-choices button:has(.rt-cyoa-mech) {
+    border-left: 3px solid rgba(176, 114, 12, 0.70) !important;
+}
+
+/* 方括号里的检定/数值：深色主题那套浅色值在白底上对比不足，换成深色值 */
+body.rt-theme-light-active #chat .mes_text button[data-cyoa-bound] .rt-cyoa-mech,
+body.rt-theme-light-active #chat .mes_text .rt-cyoa-choices button .rt-cyoa-mech {
+    color: #7a4a00 !important;
+    background: rgba(214, 148, 20, 0.16) !important;
+}
+
+body.rt-theme-light-active #chat .mes_text button[data-cyoa-bound] .rt-cyoa-dc,
+body.rt-theme-light-active #chat .mes_text .rt-cyoa-choices button .rt-cyoa-dc {
+    color: #b23c0c !important;
+}
+
+body.rt-theme-light-active #chat .mes_text button[data-cyoa-bound] .rt-cyoa-mod,
+body.rt-theme-light-active #chat .mes_text .rt-cyoa-choices button .rt-cyoa-mod {
+    color: #175d99 !important;
+}
+
+body.rt-theme-light-active #chat .mes_text button[data-cyoa-bound] .rt-cyoa-tag,
+body.rt-theme-light-active #chat .mes_text .rt-cyoa-choices button .rt-cyoa-tag {
+    color: #5b34b0 !important;
+}
+
+/* --------------------------------------------------------------------------
+ * 20. 亮色下的强调色：数值 / 金币 / 检定徽章
+ *     面板里的数值沿用深色主题的琥珀、金色（#ffaa00、#ffd700…），在白底上
+ *     只有 1.3–2:1，几乎读不出来。这里统一压深，深色主题不受影响。
+ * ------------------------------------------------------------------------ */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-paren-highlight,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-status {
+    color: #7a4a00 !important;
+    background: rgba(214, 148, 20, 0.16) !important;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-entity-other {
+    color: #5b34b0;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-reward-chip,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-quest-reward {
+    color: #7a5a00 !important;
+    background: rgba(214, 148, 20, 0.14) !important;
+    border-color: rgba(176, 114, 12, 0.32) !important;
+}
+
+/* 金币/总价值徽章的颜色是行内写死的（金币、银币、铜币……），按色值压深。
+   背景同时换成中性浅灰，避免金色 8% 底在白卡片上发黄。 */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-coin-badge,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-total-value-badge {
+    background: rgba(15, 17, 21, 0.05) !important;
+    border-color: rgba(15, 17, 21, 0.12) !important;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-coin-badge[style*="ffd700"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-total-value-badge[style*="ffd700"] {
+    color: #7a5a00 !important;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-coin-badge[style*="c0c0c0"] {
+    color: #5f6670 !important;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-coin-badge[style*="cd7f32"] {
+    color: #8a4b1e !important;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-coin-badge[style*="85bb65"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-total-value-badge[style*="85bb65"] {
+    color: #3d6b2f !important;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-coin-badge[style*="ff4466"] {
+    color: #b3123a !important;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-coin-badge[style*="aaaaaa"] {
+    color: #5f6368 !important;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-coin-badge[style*="aa88ff"] {
+    color: #5b3fa8 !important;
+}
+
+/* 难度徽章的配色同样是行内的浅色（绿/黄/橙/红） */
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-difficulty-badge[style*="2ecc71"],
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-difficulty-badge[style*="27ae60"] {
+    color: #1f7a3a !important;
+    background: rgba(46, 204, 113, 0.16) !important;
+    border-color: rgba(46, 204, 113, 0.45) !important;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-difficulty-badge[style*="f1c40f"] {
+    color: #7a5a00 !important;
+    background: rgba(241, 196, 15, 0.18) !important;
+    border-color: rgba(241, 196, 15, 0.48) !important;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-difficulty-badge[style*="e67e22"] {
+    color: #9a4a00 !important;
+    background: rgba(230, 126, 34, 0.16) !important;
+    border-color: rgba(230, 126, 34, 0.45) !important;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-difficulty-badge[style*="e74c3c"] {
+    color: #b3261e !important;
+    background: rgba(231, 76, 60, 0.16) !important;
+    border-color: rgba(231, 76, 60, 0.45) !important;
 }

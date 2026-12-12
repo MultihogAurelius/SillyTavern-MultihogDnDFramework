@@ -66,14 +66,16 @@ export function getTimeOfDayInfo(str) {
         h < 18 ? '🌤️' : // afternoon
         h < 20 ? '🌇' : // sunset
         '🌃';           // night
+    // Phase colors are custom properties so light themes can substitute darker,
+    // readable variants; the fallbacks are the original dark-theme palette.
     const color =
-        h < 5  ? '#9999ff' : // late night (cool blue)
-        h < 7  ? '#ffccaa' : // dawn (peach)
-        h < 12 ? '#ffffbb' : // morning (pale yellow)
-        h < 14 ? '#ffffff' : // midday (white)
-        h < 18 ? '#fff2cc' : // afternoon (warm cream)
-        h < 20 ? '#ffaa55' : // sunset (orange)
-        '#7777ee';           // night (indigo)
+        h < 5  ? 'var(--rt-tod-late-night, #9999ff)' : // late night (cool blue)
+        h < 7  ? 'var(--rt-tod-dawn, #ffccaa)' :       // dawn (peach)
+        h < 12 ? 'var(--rt-tod-morning, #ffffbb)' :    // morning (pale yellow)
+        h < 14 ? 'var(--rt-tod-midday, #ffffff)' :     // midday (white)
+        h < 18 ? 'var(--rt-tod-afternoon, #fff2cc)' :  // afternoon (warm cream)
+        h < 20 ? 'var(--rt-tod-sunset, #ffaa55)' :     // sunset (orange)
+        'var(--rt-tod-night, #7777ee)';                // night (indigo)
 
     return { hour: h, emoji, color, phase };
 }
