@@ -319,6 +319,23 @@ body:not(.rt-theme-light-active) #rpg_tracker_light_brightness_row {
     opacity: 0.5;
 }
 
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-quest-giver,
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-quest-deadline {
+    color: #465260;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-quest-giver em {
+    color: #526985;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-quest-deadline .rt-entity-sub-label {
+    opacity: 1;
+}
+
+:is(.rpg-tracker-panel.rt-theme-light, body.rt-theme-light-active .rpg-tracker-settings) .rt-quest-reward {
+    color: #765900;
+}
+
 /* --------------------------------------------------------------------------
  * 7. 底部经验条
  * ------------------------------------------------------------------------ */
