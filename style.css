@@ -2046,6 +2046,19 @@
     font-size: 0.8em;
     font-weight: 700;
     cursor: pointer;
+    box-shadow: 0 0 10px var(--rt-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .rt-onboarding-new-btn {
+        animation: rt-onboarding-new-pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes rt-onboarding-new-pulse {
+        50% {
+            box-shadow: 0 0 20px 4px var(--rt-accent), inset 0 0 10px var(--rt-accent-dim);
+        }
+    }
 }
 
 .rt-onboarding-new-btn:hover {
@@ -2063,10 +2076,6 @@
 
 .rt-onboarding-announcement h3 {
     margin-top: 0;
-}
-
-.rt-onboarding-announcement h4 {
-    margin: 1em 0 0.4em;
 }
 
 .rt-onboarding-announcement p {

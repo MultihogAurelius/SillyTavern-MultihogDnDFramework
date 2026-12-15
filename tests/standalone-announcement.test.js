@@ -52,11 +52,7 @@ describe('Multihog Standalone announcement popup', () => {
         expect(STANDALONE_ANNOUNCEMENT_HTML).toContain('<strong>I highly recommend moving to the fork because it has already overtaken this extension in a major way.</strong>');
         expect(STANDALONE_ANNOUNCEMENT_HTML).toContain('Of course, you\'re free to use this extension forever if you like, but the fork will advance in features while this extension will mostly not.');
         expect(STANDALONE_ANNOUNCEMENT_HTML).toContain('href="https://github.com/MultihogAurelius/MultihogDnDFramework-Standalone"');
-        expect(STANDALONE_ANNOUNCEMENT_HTML).toContain('<h4>What this means</h4>');
-        expect(STANDALONE_ANNOUNCEMENT_HTML).toContain('This is a big deal because it means I\'m no longer limited by SillyTavern\'s core - though I appreciate what the ST devs have made, obviously. There would be no Multihog without ST.');
-        expect(STANDALONE_ANNOUNCEMENT_HTML).toContain('That being said, this fork allows me to make a much more focused RPG platform by cutting all (for Multihog) unnecessary features and legacy settings. And that\'s exactly what I\'ve already done as well as having added many quality of life features and general improvements.');
-        expect(STANDALONE_ANNOUNCEMENT_HTML).toContain('I also refactored the storage layer to use SQLite, which ensures there will never be data loss (which was a risk with ST\'s monolithic settings.json loop for extensions.)');
-        expect(STANDALONE_ANNOUNCEMENT_HTML).toContain('So I welcome everyone to try the fork. It\'s still early and may be buggy, but I dare say it is better than this extension.');
+        expect(STANDALONE_ANNOUNCEMENT_HTML).toContain('It is already far beyond this extension, including improved World Progression, improved benching logic, improved Map Evolution, more reliable saving/storage, and so on. The gap will only keep widening.');
     });
 
     it('auto-displays exactly once even without clicking the NEW button', async () => {
