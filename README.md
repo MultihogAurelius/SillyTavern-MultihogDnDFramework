@@ -1,4 +1,6 @@
 # Standalone App and the Future
+**SWITCH TO THE DAMN FORK IN THE LINK BELOW. IT'S A MILLION TIMES BETTER BY NOW. YOU WILL NOT REGRET IT. SERIOUSLY.** 😆😆
+
 Multihog is now available as its own app! Don't worry, it's still built upon SillyTavern and looks outwardly pretty much the same with a few new buttons.
 
 The fork integrates Multihog directly into the app as a primary runtime. It's a separate install/GitHub repo: https://github.com/MultihogAurelius/MultihogDnDFramework-Standalone
