@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { characterChatIds, existingChatIds, orphanedStoredChatIds, removeDeletedChatData, storedChatIds } from '../src/features/chat/deleted-chat-data.js';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { characterChatIds, listCharacterChatIds, existingChatIds, orphanedStoredChatIds, removeDeletedChatData, storedChatIds } from '../src/features/chat/deleted-chat-data.js';
 import { COMPANION_BY_CHAT_KEY, MEMO_RECOVERY_KEY } from '../src/features/chat/local-chat-map.js';
 
 describe('deleted chat data cleanup', () => {
@@ -19,8 +19,8 @@ describe('deleted chat data cleanup', () => {
         expect(() => orphanedStoredChatIds(settings, [])).toThrow();
     });
 
-    it('treats a character without chats as empty while rejecting malformed lists', () => {
-        expect(characterChatIds({ error: true })).toEqual([]);
+    it('accepts only a valid character chat list', () => {
+        expect(() => characterChatIds({ error: true })).toThrow('Invalid character chat list');
         expect(characterChatIds([
             { file_id: '2026-01-01_chat' },
             { file_id: 'Group 1' },
@@ -28,6 +28,30 @@ describe('deleted chat data cleanup', () => {
         ])).toEqual(['2026-01-01_chat', 'Group 1']);
         expect(() => characterChatIds({ error: false })).toThrow('Invalid character chat list');
         expect(() => characterChatIds(null)).toThrow('Invalid character chat list');
+    });
+
+    it('leaves an existing empty directory alone', async () => {
+        const post = vi.fn().mockResolvedValue([]);
+        await expect(listCharacterChatIds(post, 'A.png')).resolves.toEqual([]);
+        expect(post).toHaveBeenCalledTimes(1);
+    });
+
+    it('initializes a missing directory without a filename and verifies it is empty', async () => {
+        const post = vi.fn().mockResolvedValueOnce({ error: true }).mockResolvedValueOnce({}).mockResolvedValueOnce([]);
+        await expect(listCharacterChatIds(post, 'A.png')).resolves.toEqual([]);
+        const list = ['/api/characters/chats', { avatar_url: 'A.png', simple: true }];
+        expect(post.mock.calls).toEqual([list, ['/api/chats/get', { avatar_url: 'A.png' }], list]);
+    });
+
+    it('preserves chats found on retry', async () => {
+        const post = vi.fn().mockResolvedValueOnce({ error: true }).mockResolvedValueOnce({}).mockResolvedValueOnce([{ file_id: 'Live' }]);
+        await expect(listCharacterChatIds(post, 'A.png')).resolves.toEqual(['Live']);
+    });
+
+    it('aborts cleanup if the directory remains unreadable', async () => {
+        const post = vi.fn().mockResolvedValueOnce({ error: true }).mockResolvedValueOnce({}).mockResolvedValue({ error: true });
+        await expect(listCharacterChatIds(post, 'A.png')).rejects.toThrow('Invalid character chat list');
+        expect(post).toHaveBeenCalledTimes(3);
     });
 
     it('removes only the deleted chat’s partition, snapshots and local records', () => {

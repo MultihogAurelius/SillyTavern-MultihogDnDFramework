@@ -17,9 +17,20 @@ export function existingChatIds(recentChats) {
     return new Set(recentChats.map(chat => String(chat?.file_name || '').replace(/\.jsonl$/i, '')).filter(Boolean));
 }
 
-/** /api/characters/chats returns { error: true } until a character has a chats directory. */
+/** A missing directory and a failed read both return { error: true }. */
+export async function listCharacterChatIds(post, avatar) {
+    const list = () => post('/api/characters/chats', { avatar_url: avatar, simple: true });
+    let chats = await list();
+    if (chats?.error === true) {
+        // Without a filename, /get creates a missing directory without opening a chat.
+        // It also swallows I/O errors, so only trust a successful second listing.
+        await post('/api/chats/get', { avatar_url: avatar });
+        chats = await list();
+    }
+    return characterChatIds(chats);
+}
+
 export function characterChatIds(characterChats) {
-    if (characterChats?.error === true) return [];
     if (!Array.isArray(characterChats)) throw new Error('Invalid character chat list');
     return characterChats.map(chat => String(chat?.file_id || '')).filter(Boolean);
 }
