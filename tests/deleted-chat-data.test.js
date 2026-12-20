@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { existingChatIds, orphanedStoredChatIds, removeDeletedChatData, storedChatIds } from '../src/features/chat/deleted-chat-data.js';
+import { characterChatIds, existingChatIds, orphanedStoredChatIds, removeDeletedChatData, storedChatIds } from '../src/features/chat/deleted-chat-data.js';
 import { COMPANION_BY_CHAT_KEY, MEMO_RECOVERY_KEY } from '../src/features/chat/local-chat-map.js';
 
 describe('deleted chat data cleanup', () => {
@@ -17,6 +17,17 @@ describe('deleted chat data cleanup', () => {
         expect(() => existingChatIds({ error: true })).toThrow();
         expect(orphanedStoredChatIds(settings, new Set(['Active']))).toEqual(['Deleted']);
         expect(() => orphanedStoredChatIds(settings, [])).toThrow();
+    });
+
+    it('treats a character without chats as empty while rejecting malformed lists', () => {
+        expect(characterChatIds({ error: true })).toEqual([]);
+        expect(characterChatIds([
+            { file_id: '2026-01-01_chat' },
+            { file_id: 'Group 1' },
+            { file_name: 'missing-id.jsonl' },
+        ])).toEqual(['2026-01-01_chat', 'Group 1']);
+        expect(() => characterChatIds({ error: false })).toThrow('Invalid character chat list');
+        expect(() => characterChatIds(null)).toThrow('Invalid character chat list');
     });
 
     it('removes only the deleted chat’s partition, snapshots and local records', () => {
