@@ -52,7 +52,21 @@ describe('Multihog Standalone announcement popup', () => {
         expect(STANDALONE_ANNOUNCEMENT_HTML).toContain('<strong>I highly recommend moving to the fork because it has already overtaken this extension in a major way.</strong>');
         expect(STANDALONE_ANNOUNCEMENT_HTML).toContain('Of course, you\'re free to use this extension forever if you like, but the fork will advance in features while this extension will mostly not.');
         expect(STANDALONE_ANNOUNCEMENT_HTML).toContain('href="https://github.com/MultihogAurelius/MultihogDnDFramework-Standalone"');
-        expect(STANDALONE_ANNOUNCEMENT_HTML).toContain('It is already far beyond this extension, including improved World Progression, improved benching logic, improved Map Evolution, more reliable saving/storage, and so on. The gap will only keep widening.');
+        expect(STANDALONE_ANNOUNCEMENT_HTML).toContain('It is already far beyond this extension, including:');
+        expect(Array.from(STANDALONE_ANNOUNCEMENT_HTML.matchAll(/<li>(.*?)<\/li>/g), match => match[1])).toEqual([
+            'Improved World Progression',
+            'Agentic level-up and spell preparation sequences',
+            'A world generation wizard',
+            'Improved benching logic',
+            'Vastly improved Map Evolution',
+            'More reliable saving/storage',
+            'Batched combat, which allows for massive fights due to models not getting bogged down',
+            'Better UI',
+            'More reliable State Tracker',
+            'Smarter Map Updater',
+            'Progression documents which allow for consistent and sensible level/character progression',
+        ]);
+        expect(STANDALONE_ANNOUNCEMENT_HTML).toContain('And the gap widens every single day.');
     });
 
     it('auto-displays exactly once even without clicking the NEW button', async () => {

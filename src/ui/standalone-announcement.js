@@ -8,7 +8,21 @@ export const STANDALONE_ANNOUNCEMENT_HTML = `
     <div class="rt-onboarding-announcement">
         <h3 id="rt-onboarding-announcement-title">Multihog Standalone</h3>
         <p>Multihog is now available as its own app! Don't worry, it's still built upon SillyTavern and looks outwardly pretty much the same with a few new buttons. <strong>I highly recommend moving to the fork because it has already overtaken this extension in a major way.</strong> Of course, you're free to use this extension forever if you like, but the fork will advance in features while this extension will mostly not.</p>
-        <p>It is already far beyond this extension, including improved World Progression, improved benching logic, improved Map Evolution, more reliable saving/storage, and so on. The gap will only keep widening.</p>
+        <p>It is already far beyond this extension, including:</p>
+        <ul>
+            <li>Improved World Progression</li>
+            <li>Agentic level-up and spell preparation sequences</li>
+            <li>A world generation wizard</li>
+            <li>Improved benching logic</li>
+            <li>Vastly improved Map Evolution</li>
+            <li>More reliable saving/storage</li>
+            <li>Batched combat, which allows for massive fights due to models not getting bogged down</li>
+            <li>Better UI</li>
+            <li>More reliable State Tracker</li>
+            <li>Smarter Map Updater</li>
+            <li>Progression documents which allow for consistent and sensible level/character progression</li>
+        </ul>
+        <p>And the gap widens every single day.</p>
         <p>The fork integrates Multihog directly into the app as a primary runtime. It's a separate install/GitHub repo: <a href="https://github.com/MultihogAurelius/MultihogDnDFramework-Standalone" target="_blank" rel="noopener noreferrer">https://github.com/MultihogAurelius/MultihogDnDFramework-Standalone</a></p>
     </div>`;
 
